@@ -1,3 +1,10 @@
 {
-  "achievements": []
+  "achievements": [
+    {
+      "title": "Completed VLSI Digital Design Certification",
+      "issuer": "Infosys Springboard",
+      "date": "2026",
+      "description": "Completed training in chip design and Verilog programming."
+    }
+  ]
 }
