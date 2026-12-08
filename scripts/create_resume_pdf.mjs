@@ -21,7 +21,7 @@ function createPdfBuffer() {
     '0 -24 Td',
     '(Email: sridharvpr7@gmail.com | GitHub: github.com/sridharvpr7 | LinkedIn: linkedin.com/in/sridhar-manivannan-468ba035b) Tj',
     '0 -16 Td',
-    '(Location: Tamil Nadu, India | Portfolio: https://sridharvpr-portfolio.onrender.com) Tj',
+    '(Location: Tamil Nadu, India | Portfolio: https://sridhar-vpr-portfolio.onrender.com) Tj',
     '/F1 13 Tf',
     '0 -30 Td',
     '(EDUCATION) Tj',

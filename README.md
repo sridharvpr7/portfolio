@@ -1,6 +1,6 @@
 # Beyond the Circuit — Personal Engineering Portfolio
 
-[![Production Website](https://img.shields.io/badge/Production%20Website-Live-brightgreen)](https://sridharvpr-portfolio.onrender.com)
+[![Production Website](https://img.shields.io/badge/Production%20Website-Live-brightgreen)](https://sridhar-vpr-portfolio.onrender.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![React 19](https://img.shields.io/badge/React-19-61dafb.svg)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178c6.svg)](https://www.typescriptlang.org)
@@ -17,8 +17,8 @@ The portfolio unifies two technical worlds: low-level silicon hardware architect
 
 ## 🌐 Live Deployments & Routes
 
-- **Production Portfolio:** [https://sridharvpr-portfolio.onrender.com](https://sridharvpr-portfolio.onrender.com)
-- **Interactive HTML Resume:** [https://sridharvpr-portfolio.onrender.com/resume](https://sridharvpr-portfolio.onrender.com/resume)
+- **Production Portfolio:** [https://sridhar-vpr-portfolio.onrender.com](https://sridhar-vpr-portfolio.onrender.com)
+- **Interactive HTML Resume:** [https://sridhar-vpr-portfolio.onrender.com/resume](https://sridhar-vpr-portfolio.onrender.com/resume)
 - **Direct PDF Download:** `/assets/resume/resume.pdf`
 - **GitHub Profile:** [https://github.com/sridharvpr7](https://github.com/sridharvpr7)
 - **LinkedIn Profile:** [https://linkedin.com/in/sridhar-manivannan-468ba035b](https://linkedin.com/in/sridhar-manivannan-468ba035b)
@@ -178,7 +178,7 @@ cp .env.example .env
 | Variable | Scope | Description |
 |----------|-------|-------------|
 | `PORT` | Server | Port for the Node.js server (Render assigns this automatically, defaults to `3000`) |
-| `APP_BASE_URL` | Server | Full production URL (`https://sridharvpr-portfolio.onrender.com`) |
+| `APP_BASE_URL` | Server | Full production URL (`https://sridhar-vpr-portfolio.onrender.com`) |
 | `DATABASE_URL` | Server | Neon PostgreSQL connection string (`postgres://...`) |
 | `TELEGRAM_BOT_TOKEN` | Server | Optional Telegram bot token for real-time visitor alerts |
 | `TELEGRAM_CHAT_ID` | Server | Your numeric Telegram chat ID |
@@ -202,4 +202,4 @@ cp .env.example .env
 - **Email:** [sridharvpr7@gmail.com](mailto:sridharvpr7@gmail.com)
 - **LinkedIn:** [Sridhar Manivannan](https://linkedin.com/in/sridhar-manivannan-468ba035b)
 - **GitHub:** [@sridharvpr7](https://github.com/sridharvpr7)
-- **Portfolio:** [Beyond the Circuit](https://sridharvpr-portfolio.onrender.com)
+- **Portfolio:** [Beyond the Circuit](https://sridhar-vpr-portfolio.onrender.com)

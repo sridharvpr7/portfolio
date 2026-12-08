@@ -476,7 +476,7 @@ describe('32. Native ServerResponse Dispatching Without res.status TypeError', (
     const rawReq: any = {
       method: 'GET',
       url: '/api/health',
-      headers: { host: 'sridharvpr-portfolio.onrender.com' },
+      headers: { host: 'sridhar-vpr-portfolio.onrender.com' },
       on: (_event: string, cb: any) => { if (_event === 'end') cb(); return rawReq; },
     };
     // Notice: rawRes does NOT have status() or json() attached beforehand!
@@ -505,7 +505,7 @@ describe('32. Native ServerResponse Dispatching Without res.status TypeError', (
     const rawReq: any = {
       method: 'GET',
       url: '/api/stats',
-      headers: { host: 'sridharvpr-portfolio.onrender.com' },
+      headers: { host: 'sridhar-vpr-portfolio.onrender.com' },
       on: (_event: string, cb: any) => { if (_event === 'end') cb(); return rawReq; },
     };
     const rawRes: any = {
@@ -536,7 +536,7 @@ describe('32. Native ServerResponse Dispatching Without res.status TypeError', (
       method: 'POST',
       url: '/api/track',
       headers: {
-        host: 'sridharvpr-portfolio.onrender.com',
+        host: 'sridhar-vpr-portfolio.onrender.com',
         'content-type': 'application/json',
       },
       body: payload,
@@ -574,5 +574,44 @@ describe('33. Database Client Connection Check', () => {
     } finally {
       if (origDb) process.env.DATABASE_URL = origDb;
     }
+  });
+});
+
+// ── 34. CORS Allowed Origins ──────────────────────────────────────────────────
+describe('34. CORS Allowed Origins', () => {
+  it('allows https://sridhar-vpr-portfolio.onrender.com and rejects untrusted origins', async () => {
+    const { dispatchApi } = await import('../server-router.ts');
+    const makeRes = () => ({
+      statusCode: 200,
+      headers: {} as Record<string, string>,
+      setHeader(name: string, val: string) { this.headers[name.toLowerCase()] = val; return this; },
+      getHeader(name: string) { return this.headers[name.toLowerCase()]; },
+      end() { this.writableEnded = true; return this; },
+      writableEnded: false,
+      headersSent: false,
+    });
+
+    const allowedReq: any = {
+      method: 'OPTIONS',
+      url: '/api/health',
+      headers: { origin: 'https://sridhar-vpr-portfolio.onrender.com' },
+      on: (_e: string, cb: any) => { if (_e === 'end') cb(); return allowedReq; },
+    };
+    const allowedRes = makeRes();
+    await dispatchApi(allowedReq, allowedRes as any);
+    expect(allowedRes.statusCode).toBe(204);
+    expect(allowedRes.getHeader('access-control-allow-origin')).toBe('https://sridhar-vpr-portfolio.onrender.com');
+    expect(allowedRes.getHeader('access-control-allow-credentials')).toBe('true');
+
+    const blockedReq: any = {
+      method: 'OPTIONS',
+      url: '/api/health',
+      headers: { origin: 'https://evil.example.com' },
+      on: (_e: string, cb: any) => { if (_e === 'end') cb(); return blockedReq; },
+    };
+    const blockedRes = makeRes();
+    await dispatchApi(blockedReq, blockedRes as any);
+    expect(blockedRes.statusCode).toBe(204);
+    expect(blockedRes.getHeader('access-control-allow-origin')).toBeUndefined();
   });
 });

@@ -122,7 +122,7 @@ export async function dispatchApi(
 
   // CORS allowed origins configuration
   const allowedOrigins = new Set([
-    'https://sridharvpr-portfolio.onrender.com',
+    'https://sridhar-vpr-portfolio.onrender.com',
     'http://localhost:5173',
     'http://localhost:3000',
     process.env.APP_BASE_URL,

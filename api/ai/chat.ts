@@ -67,7 +67,7 @@ const _KNOWLEDGE_BASE = {
       tech: 'React 19, TypeScript, Vite, Node.js, Neon PostgreSQL, Framer Motion',
       desc: 'High-performance cinematic engineering portfolio showcasing ECE silicon hardware concepts alongside modern web applications, live visitor analytics, and interactive circuit simulations.',
       github: 'https://github.com/sridharvpr7/portfolio',
-      live: 'https://sridharvpr-portfolio.onrender.com',
+      live: 'https://sridhar-vpr-portfolio.onrender.com',
     },
     {
       name: 'Portfolio Manager',

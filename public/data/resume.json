@@ -7,7 +7,7 @@
     "location": "Tamil Nadu, India",
     "github": "https://github.com/sridharvpr7",
     "linkedin": "https://linkedin.com/in/sridhar-manivannan-468ba035b",
-    "portfolio": "https://sridharvpr-portfolio.onrender.com",
+    "portfolio": "https://sridhar-vpr-portfolio.onrender.com",
     "pdfUrl": "/assets/resume/resume.pdf"
   },
   "summary": "Electronics and Communication Engineering undergraduate student with a dual technical foundation across digital hardware logic and modern full-stack web software. Experienced in Digital Electronics, VLSI design concepts, Verilog HDL, and embedded systems, complemented by hands-on full-stack development using React, TypeScript, Node.js, Express, and PostgreSQL. Passionate about bridging hardware architectures with scalable digital web experiences.",
@@ -177,7 +177,7 @@
       "techStack": ["React 19", "TypeScript", "Vite", "Node.js", "Neon PostgreSQL", "Framer Motion"],
       "summary": "High-performance cinematic portfolio uniting hardware engineering and software development with interactive circuit simulations, live visitor counter, and serverless PostgreSQL.",
       "githubUrl": "https://github.com/sridharvpr7/portfolio",
-      "liveUrl": "https://sridharvpr-portfolio.onrender.com"
+      "liveUrl": "https://sridhar-vpr-portfolio.onrender.com"
     },
     {
       "title": "Portfolio Manager",
