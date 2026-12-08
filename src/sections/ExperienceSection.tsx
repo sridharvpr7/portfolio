@@ -464,11 +464,15 @@ const TimelineEntry: React.FC<{
       </div>
 
       {/* Date badge */}
-      <div className="timeline-date">
-        <span className="font-mono" style={{ fontSize: '0.72rem', color: 'var(--text-faint)', letterSpacing: '0.08em' }}>
-          {formatDate(entry.date)}
-        </span>
-      </div>
+      {entry.date ? (
+        <div className="timeline-date">
+          <span className="timeline-date-text font-mono">
+            {formatDate(entry.date)}
+          </span>
+        </div>
+      ) : (
+        <div className="timeline-date timeline-date--empty" aria-hidden="true" />
+      )}
 
       {/* Content */}
       <div className="timeline-card card">
@@ -514,7 +518,8 @@ const TypeIcon: React.FC<{ type: string }> = ({ type }) => {
 };
 
 function formatDate(d: string) {
+  if (!d) return '';
   const [year, month] = d.split('-');
   const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  return month ? `${months[parseInt(month) - 1]} ${year}` : year;
+  return month ? `${months[parseInt(month, 10) - 1] ?? ''} ${year}`.trim() : year;
 }

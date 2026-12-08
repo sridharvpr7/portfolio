@@ -132,7 +132,6 @@ export const QUICK_ACTIONS: QuickActionItem[] = [
   { id: 'explore-projects', label: 'Explore Projects', actionType: 'projects' },
   { id: 'view-github', label: 'View GitHub', actionType: 'github', href: 'https://github.com/sridharvpr7' },
   { id: 'contact-sridhar', label: 'Contact Sridhar', actionType: 'contact' },
-  { id: 'explore-ece', label: 'Explore ECE Skills', actionType: 'ece' },
 ];
 
 export function getDefaultLauncherPosition(
@@ -183,15 +182,15 @@ export function getClientFallbackAnswer(q: string): string {
   }
 
   if (query.includes('unique') || query.includes('journey') || query.includes('learning goal')) {
-    return `Sridhar combines **Electronics & Communication Engineering** (digital logic, VLSI design flow, Verilog HDL, embedded protocols) with **Full-Stack Web Development** (React 19, TypeScript, Node.js, PostgreSQL). His learning goals center on RTL design & verification, CMOS/VLSI fundamentals, and scalable web architecture.\n\n[action:about:About Sridhar] [action:ece:Explore ECE Skills]`;
+    return `Sridhar combines **Electronics & Communication Engineering** (digital logic, VLSI design flow, Verilog HDL, embedded protocols) with **Full-Stack Web Development** (React 19, TypeScript, Node.js, PostgreSQL). His learning goals center on RTL design & verification, CMOS/VLSI fundamentals, and scalable web architecture.\n\n[action:about:About Sridhar] [action:skills:View Skills]`;
   }
 
   if (query.includes('who is sridhar') || query.includes('who are you') || query.includes('about sridhar')) {
-    return `**Sridhar Vpr** is a B.E. Electronics & Communication Engineering (ECE) student at **J.N.N. Institute of Engineering** (2025–2029) and a **Full-Stack Web Developer** in Tamil Nadu, India.\n\n[action:about:About Section] [action:ece:Explore ECE Skills] [action:resume:View Resume]`;
+    return `**Sridhar Vpr** is a B.E. Electronics & Communication Engineering (ECE) student at **J.N.N. Institute of Engineering** (2025–2029) and a **Full-Stack Web Developer** in Tamil Nadu, India.\n\n[action:about:About Section] [action:skills:View Skills] [action:resume:View Resume]`;
   }
 
   if (query.includes('combine') || query.includes('subjects') || query.includes('education') || query.includes('college')) {
-    return `Sridhar is pursuing a **B.E. in Electronics and Communication Engineering** at **J.N.N. Institute of Engineering**, Tamil Nadu, India (Expected 2029). His coursework spans Digital Electronics, VLSI Design, Verilog HDL, Computer Architecture, and Signals & Systems, which he pairs with web engineering to build interactive ECE tools.\n\n[action:about:View Education] [action:ece:Explore ECE Skills]`;
+    return `Sridhar is pursuing a **B.E. in Electronics and Communication Engineering** at **J.N.N. Institute of Engineering**, Tamil Nadu, India (Expected 2029). His coursework spans Digital Electronics, VLSI Design, Verilog HDL, Computer Architecture, and Signals & Systems, which he pairs with web engineering to build interactive ECE tools.\n\n[action:about:View Education] [action:skills:View Skills]`;
   }
 
   if (query.includes('programming language') || query.includes('c++') || query.includes('python') || query.includes('javascript')) {
@@ -207,7 +206,7 @@ export function getClientFallbackAnswer(q: string): string {
   }
 
   if (query.includes('ece') || query.includes('hardware') || query.includes('vlsi') || query.includes('verilog') || query.includes('circuit') || query.includes('digital electronics')) {
-    return `In hardware engineering, Sridhar focuses on:\n• **Digital Electronics:** Logic gates, adders, multiplexers, decoders, flip-flops, FSMs\n• **VLSI Design Flow:** Spec → RTL (Verilog HDL) → Verification → Synthesis → Physical Design\n• **Embedded Protocols:** UART, SPI, I2C\n\nExplore the interactive Logic Simulator and Verilog examples in the ECE section!\n\n[action:ece:Explore ECE Skills] [action:certifications:View Certifications]`;
+    return `In hardware engineering, Sridhar focuses on:\n• **Digital Electronics:** Logic gates, adders, multiplexers, decoders, flip-flops, FSMs\n• **VLSI Design Flow:** Spec → RTL (Verilog HDL) → Verification → Synthesis → Physical Design\n• **Embedded Protocols:** UART, SPI, I2C\n\n[action:skills:View Skills] [action:certifications:View Certifications]`;
   }
 
   if (query.includes("elder's veil") || query.includes('elders veil') || query.includes('comic') || query.includes('manga')) {
@@ -215,7 +214,7 @@ export function getClientFallbackAnswer(q: string): string {
   }
 
   if (query.includes('convet') || query.includes('pulse') || query.includes('converter')) {
-    return `**CONVET PULSE** is an engineering radix and signal conversion tool supporting binary, octal, hex, two's complement, RF wavelength transformations, and data capacity units.\n\n[action:projects:Explore Projects] [action:ece:Explore ECE Skills]`;
+    return `**CONVET PULSE** is an engineering radix and signal conversion tool supporting binary, octal, hex, two's complement, RF wavelength transformations, and data capacity units.\n\n[action:projects:Explore Projects] [action:skills:View Skills]`;
   }
 
   if (query.includes('github')) {
@@ -246,5 +245,5 @@ export function getClientFallbackAnswer(q: string): string {
     return `You can view Sridhar's interactive HTML resume at **/resume** or download the official PDF directly.\n\n[action:resume:View Resume] [action:download_resume:Download Resume]`;
   }
 
-  return `**Sridhar Vpr** is an Electronics & Communication Engineering (ECE) student and Full-Stack Web Developer (*"Bridging the World of Circuits and Code"*).\n\n[action:ece:Explore ECE Skills] [action:projects:Explore Projects] [action:resume:View Resume]`;
+  return `**Sridhar Vpr** is an Electronics & Communication Engineering (ECE) student and Full-Stack Web Developer (*"Bridging the World of Circuits and Code"*).\n\n[action:skills:View Skills] [action:projects:Explore Projects] [action:resume:View Resume]`;
 }

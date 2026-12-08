@@ -78,14 +78,13 @@ describe('Beyond AI — Categorized Suggested Questions & Quick Actions', () => 
     ]);
   });
 
-  it('provides all 6 real quick actions without placeholders', () => {
+  it('provides all 5 real quick actions without placeholders', () => {
     expect(QUICK_ACTIONS.map(a => a.label)).toEqual([
       'View Resume',
       'Download Resume',
       'Explore Projects',
       'View GitHub',
       'Contact Sridhar',
-      'Explore ECE Skills',
     ]);
     const gh = QUICK_ACTIONS.find(a => a.id === 'view-github');
     expect(gh?.href).toBe('https://github.com/sridharvpr7');

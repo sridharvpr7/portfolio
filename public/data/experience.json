@@ -59,6 +59,27 @@
       "description": "Created a public portfolio using React, TypeScript, and Vite to showcase my ECE studies, software work, and projects.",
       "tags": ["project", "github", "react", "typescript", "vite"],
       "order": 6
-    }
+    },
+
+{
+  "id": "journey-7",
+  "type": "project",
+  "title": "SMARTPLUG X – IoT Smart Energy Monitoring System",
+  "organization": "Personal ECE Project",
+  "date": "2026",
+  "description": "Developing a low-cost IoT-based whole-house energy monitoring system for single-phase residential power supplies. The project combines embedded electronics, current sensing, ESP32-based connectivity, cloud integration, and a web/mobile dashboard to monitor electricity consumption and estimate energy costs.",
+  "tags": [
+    "project",
+    "ece",
+    "iot",
+    "embedded-systems",
+    "esp32",
+    "energy-monitoring",
+    "cloud",
+    "hardware",
+    "software"
+  ],
+  "order": 7
+}
   ]
 }

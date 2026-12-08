@@ -1,3 +1,5 @@
+/* HeroSection — Architectural, calm, technical composition */
+
 .hero-section {
   min-height: 100vh;
   display: flex;
@@ -6,56 +8,28 @@
   justify-content: center;
   position: relative;
   overflow: hidden;
-  padding: calc(var(--nav-height) + 3rem) 0 6rem;
-}
-
-/* Decorative glows */
-.hero-glow-1 {
-  position: absolute;
-  top: -20%;
-  left: -10%;
-  width: 60vw;
-  height: 60vw;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(83, 167, 255, 0.06) 0%, transparent 70%);
-  pointer-events: none;
-  animation: glowPulse 8s ease-in-out infinite;
-}
-
-.hero-glow-2 {
-  position: absolute;
-  bottom: -20%;
-  right: -10%;
-  width: 50vw;
-  height: 50vw;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(146, 117, 255, 0.06) 0%, transparent 70%);
-  pointer-events: none;
-  animation: glowPulse 10s ease-in-out infinite reverse;
-}
-
-@keyframes glowPulse {
-  0%, 100% { opacity: 0.7; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.05); }
+  padding: calc(var(--nav-height, 68px) + 48px) 0 64px;
 }
 
 .hero-container {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(3rem, 6vw, 6rem);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(32px, 6vw, 72px);
   align-items: center;
   position: relative;
   z-index: 1;
 }
 
-/* Content side */
+/* ── Left Content Column ───────────────────────────────────────────────────── */
 .hero-content {
   opacity: 0;
-  transform: translateY(32px);
-  transition: opacity 0.9s ease 0.2s, transform 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s;
+  transform: translateY(12px);
+  transition:
+    opacity 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 16px;
   align-items: flex-start;
 }
 
@@ -65,41 +39,54 @@
 }
 
 .hero-availability {
-  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.hero-availability-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #4CC38A;
+  flex-shrink: 0;
 }
 
 .hero-eyebrow {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 12px;
 }
 
-.hero-circuit-line {
-  position: relative;
-  width: 48px;
-  height: 2px;
-  background: linear-gradient(90deg, var(--accent-blue), transparent);
+.hero-eyebrow-rule {
+  width: 32px;
+  height: 1px;
+  background-color: var(--accent-blue);
   flex-shrink: 0;
 }
 
-.hero-circuit-dot {
-  position: absolute;
-  right: -3px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--accent-blue);
-  box-shadow: 0 0 6px var(--accent-blue);
+.hero-eyebrow-text {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--accent-blue);
 }
 
 .hero-name {
   font-family: var(--font-display);
-  font-size: clamp(3rem, 7vw, 5.5rem);
-  font-weight: 900;
-  line-height: 0.95;
-  letter-spacing: -0.03em;
+  font-size: clamp(2.75rem, 5.5vw, 4.5rem);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
   color: var(--text-primary);
   margin: 0;
 }
@@ -107,42 +94,41 @@
 .hero-headline-wrap {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 8px;
 }
 
 .hero-headline {
   font-family: var(--font-display);
-  font-size: clamp(1.2rem, 2.5vw, 1.8rem);
-  font-weight: 600;
-  line-height: 1.25;
-  background: linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-violet) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  font-size: clamp(1.25rem, 2.2vw, 1.65rem);
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--text-secondary);
   margin: 0;
 }
 
 .hero-dynamic-role {
   display: inline-flex;
   align-items: center;
+  gap: 8px;
   font-family: var(--font-mono);
-  font-size: clamp(0.85rem, 1.5vw, 1rem);
+  font-size: 14px;
+  line-height: 20px;
   font-weight: 500;
-  color: var(--accent-cyan);
-  min-height: 1.6rem;
+  color: var(--accent-blue);
+  min-height: 24px;
 }
 
 .hero-role-prefix {
-  color: var(--accent-blue);
-  margin-right: 0.35rem;
-  font-weight: 700;
+  color: var(--text-muted);
 }
 
 .hero-role-text {
   display: inline-block;
   opacity: 1;
   transform: translateY(0);
-  transition: opacity 0.3s ease, transform 0.3s ease;
+  transition:
+    opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .hero-role-text.fading {
@@ -151,544 +137,149 @@
 }
 
 .hero-sub {
-  font-size: clamp(0.95rem, 1.5vw, 1.05rem);
+  font-size: 16px;
+  line-height: 26px;
   color: var(--text-muted);
-  line-height: 1.75;
-  max-width: 50ch;
+  max-width: 52ch;
   margin: 0;
 }
 
-/* ══════════════════════════════════════════════════════════════════════════
-   HERO CTA 2x2 GRID — PIXEL-PERFECT EXACT EQUAL HEIGHT (48PX)
-   Row 1: [ Explore Projects ] [ Contact Me      ]
-   Row 2: [ Resume           ] [ Share Portfolio ]
-   ══════════════════════════════════════════════════════════════════════════ */
-.hero-cta-grid,
+/* ── Unified Hero CTA Buttons (Exact 44px height & consistent style) ───────── */
 .hero-actions {
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  grid-template-rows: repeat(2, 48px) !important;
-  grid-auto-rows: 48px !important;
-  gap: 12px !important;
-  width: 100% !important;
-  max-width: 440px !important;
-  margin-top: 1.25rem !important;
-  margin-bottom: 0.5rem !important;
-  box-sizing: border-box !important;
-  align-items: stretch !important;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 560px;
+  margin-top: 8px;
 }
 
-/* ── EXACT EQUAL HEIGHT for every direct grid child (a, div wrapper) ── */
-.hero-cta-grid > *,
-.hero-actions > *,
-.hero-cta-grid > a,
-.hero-cta-grid > button,
-.hero-cta-grid > .btn,
-.hero-cta-grid > .share-btn-wrapper,
-.hero-actions > a,
-.hero-actions > button,
-.hero-actions > .btn,
-.hero-actions > .share-btn-wrapper {
-  width: 100% !important;
-  height: 48px !important;
-  min-height: 48px !important;
-  max-height: 48px !important;
-  min-width: 0 !important;
-  box-sizing: border-box !important;
-  margin: 0 !important;
-}
-
-/* Share wrapper flex container filling exact grid cell */
-.hero-cta-grid > .share-btn-wrapper,
-.hero-actions > .share-btn-wrapper,
-.hero-cta-grid .share-btn-wrapper,
-.hero-actions .share-btn-wrapper {
-  display: flex !important;
-  position: relative !important;
-  width: 100% !important;
-  height: 48px !important;
-  min-height: 48px !important;
-  max-height: 48px !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  box-sizing: border-box !important;
-  align-items: stretch !important;
-}
-
-/* ── UNIFIED BUTTON STYLE applied to ALL FOUR CTA buttons ──
-   Uses shared class .hero-cta-btn and high-specificity element selectors
-   to completely eliminate any padding, height, or line-height discrepancy */
-.hero-cta-grid .hero-cta-btn,
-.hero-actions .hero-cta-btn,
-.hero-cta-grid > a,
-.hero-cta-grid > button,
-.hero-cta-grid > .btn,
-.hero-cta-grid .share-trigger-btn,
-.hero-actions > a,
-.hero-actions > button,
-.hero-actions > .btn,
+.hero-cta-btn,
 .hero-actions .share-trigger-btn {
-  /* Strict 48px height across all 4 buttons */
-  width: 100% !important;
-  height: 48px !important;
-  min-height: 48px !important;
-  max-height: 48px !important;
-  min-width: 0 !important;
-
-  /* ZERO vertical padding — explicit 48px height with flexbox centering */
-  padding: 0 16px !important;
-
-  /* Flexbox alignment */
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 10px !important;
-
-  /* Typography & rendering */
-  font-family: var(--font-body, system-ui, -apple-system, sans-serif) !important;
-  font-size: 0.9rem !important;
-  font-weight: 600 !important;
-  letter-spacing: 0.01em !important;
-  line-height: 1 !important;
-  white-space: nowrap !important;
-  text-decoration: none !important;
-
-  /* Geometry & interactive state */
-  border-radius: 12px !important;
-  box-sizing: border-box !important;
-  overflow: hidden !important;
-  cursor: pointer !important;
-  margin: 0 !important;
-
-  /* Transitions */
+  height: 44px;
+  min-height: 44px;
+  padding: 0 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  border-radius: 10px;
+  cursor: pointer;
+  box-sizing: border-box;
   transition:
-    background 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-    color 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    background-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Icon alignment & dimensions */
-.hero-cta-grid .hero-cta-btn svg,
-.hero-actions .hero-cta-btn svg,
-.hero-cta-grid .share-trigger-btn svg,
-.hero-actions .share-trigger-btn svg,
-.hero-cta-grid > a svg,
-.hero-actions > a svg {
-  width: 15px !important;
-  height: 15px !important;
-  min-width: 15px !important;
-  min-height: 15px !important;
-  max-width: 15px !important;
-  max-height: 15px !important;
-  flex-shrink: 0 !important;
-  display: block !important;
-  margin: 0 !important;
-}
-
-/* Text alignment & line height */
-.hero-cta-grid .hero-cta-btn span,
-.hero-actions .hero-cta-btn span,
-.hero-cta-grid .share-trigger-btn span,
-.hero-actions .share-trigger-btn span,
-.hero-cta-grid > a span,
-.hero-actions > a span {
-  display: inline-flex !important;
-  align-items: center !important;
-  line-height: 1 !important;
-  white-space: nowrap !important;
-}
-
-/* Active press feedback */
-.hero-cta-grid .hero-cta-btn:active,
-.hero-actions .hero-cta-btn:active,
-.hero-cta-grid > a:active,
-.hero-actions > a:active,
-.hero-cta-grid .share-trigger-btn:active,
+.hero-cta-btn:active,
 .hero-actions .share-trigger-btn:active {
-  transform: translateY(0) scale(0.98) !important;
+  transform: scale(0.98);
 }
 
-/* ── Button 1: Explore Projects (Primary Gradient) ── */
-.hero-cta-grid .hero-btn-primary,
-.hero-actions .hero-btn-primary {
-  background: linear-gradient(135deg, #438EFF 0%, #8874FF 100%) !important;
-  color: #FFFFFF !important;
-  border: 1px solid transparent !important;
-  box-shadow: 0 4px 16px rgba(67, 142, 255, 0.35) !important;
+.hero-cta-btn:focus-visible,
+.hero-actions .share-trigger-btn:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
 }
 
-.hero-cta-grid .hero-btn-primary:hover,
-.hero-actions .hero-btn-primary:hover {
-  transform: translateY(-2px) !important;
-  box-shadow: 0 8px 24px rgba(67, 142, 255, 0.5) !important;
-  color: #FFFFFF !important;
+/* Primary CTA */
+.hero-btn-primary {
+  background-color: #2563EB;
+  border: 1px solid #2563EB;
+  color: #FFFFFF;
 }
 
-/* ── Button 2: Contact Me (Secondary Glass + Blue Border) ── */
-.hero-cta-grid .hero-btn-secondary,
-.hero-actions .hero-btn-secondary {
-  background: rgba(16, 20, 29, 0.75) !important;
-  color: #F5F7FF !important;
-  border: 1px solid rgba(67, 142, 255, 0.28) !important;
-  backdrop-filter: blur(8px) !important;
-  -webkit-backdrop-filter: blur(8px) !important;
+.hero-btn-primary:hover {
+  background-color: #3B82F6;
+  border-color: #3B82F6;
+  color: #FFFFFF;
 }
 
-.hero-cta-grid .hero-btn-secondary:hover,
-.hero-actions .hero-btn-secondary:hover {
-  border-color: #438EFF !important;
-  color: #438EFF !important;
-  background: rgba(67, 142, 255, 0.12) !important;
-  transform: translateY(-2px) !important;
-  box-shadow: 0 4px 16px rgba(67, 142, 255, 0.25) !important;
+/* Secondary CTAs (View Resume, Download Resume, Contact Me, Share) */
+.hero-btn-secondary,
+.hero-actions .share-trigger-btn,
+[data-theme="light"] .hero-actions .share-trigger-btn {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  color: var(--text-primary);
 }
 
-/* ── Button 3: Resume (Dark Glass + Violet Border) ── */
-.hero-cta-grid .hero-btn-resume,
-.hero-actions .hero-btn-resume {
-  background: rgba(16, 20, 29, 0.65) !important;
-  color: var(--text-secondary, #94A3B8) !important;
-  border: 1px solid rgba(136, 116, 255, 0.25) !important;
-  backdrop-filter: blur(8px) !important;
-  -webkit-backdrop-filter: blur(8px) !important;
+.hero-btn-secondary:hover,
+.hero-actions .share-trigger-btn:hover,
+[data-theme="light"] .hero-actions .share-trigger-btn:hover {
+  background-color: var(--bg-surface-2);
+  border-color: var(--border-medium);
+  color: var(--text-primary);
+  box-shadow: none;
+  transform: none;
 }
 
-.hero-cta-grid .hero-btn-resume:hover,
-.hero-actions .hero-btn-resume:hover {
-  border-color: #8874FF !important;
-  color: #8874FF !important;
-  background: rgba(136, 116, 255, 0.12) !important;
-  transform: translateY(-2px) !important;
-  box-shadow: 0 4px 16px rgba(136, 116, 255, 0.25) !important;
+.hero-actions .share-btn-wrapper {
+  display: inline-flex;
+  position: relative;
 }
 
-/* ── Button 4: Share Portfolio (Dark Glass + Cyan/Blue Border) ── */
-.hero-cta-grid .share-trigger-btn,
-.hero-actions .share-trigger-btn {
-  background: rgba(16, 20, 29, 0.65) !important;
-  color: #53A7FF !important;
-  border: 1px solid rgba(67, 142, 255, 0.28) !important;
-  backdrop-filter: blur(8px) !important;
-  -webkit-backdrop-filter: blur(8px) !important;
-}
-
-.hero-cta-grid .share-trigger-btn:hover,
-.hero-actions .share-trigger-btn:hover {
-  border-color: #53A7FF !important;
-  color: #FFFFFF !important;
-  background: rgba(67, 142, 255, 0.18) !important;
-  transform: translateY(-2px) !important;
-  box-shadow: 0 4px 16px rgba(67, 142, 255, 0.25) !important;
-}
-
-/* Ensure Share popup opens inward from column 2 to prevent right-edge clipping */
-.hero-cta-grid .share-popup--hero,
 .hero-actions .share-popup--hero {
-  left: auto !important;
-  right: 0 !important;
-  max-width: calc(100vw - 32px) !important;
+  left: 0;
+  right: auto;
+  max-width: calc(100vw - 32px);
 }
 
+/* Social links */
 .hero-social-links {
   display: flex;
-  gap: 1.25rem;
-  margin-top: 0.25rem;
+  gap: 20px;
+  margin-top: 4px;
   flex-wrap: wrap;
 }
 
 .hero-social-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 8px;
   color: var(--text-muted);
   text-decoration: none;
-  font-size: 0.875rem;
+  font-size: 14px;
+  line-height: 20px;
   font-weight: 500;
-  transition: color var(--transition-fast);
+  transition: color 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .hero-social-link:hover {
-  color: var(--accent-blue);
+  color: var(--text-primary);
 }
 
-/* Visual side */
+.hero-social-link:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ── Right Visual Column (Restored Original Profile Image Animation) ───────── */
 .hero-visual {
   opacity: 0;
-  transform: translateX(32px);
-  transition: opacity 0.9s ease 0.5s, transform 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 0.5s;
+  transform: translateY(12px);
+  transition:
+    opacity 420ms cubic-bezier(0.22, 1, 0.36, 1) 80ms,
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1) 80ms;
   display: flex;
   justify-content: center;
 }
 
 .hero-visual.revealed {
   opacity: 1;
-  transform: translateX(0);
+  transform: translateY(0);
 }
 
-.hero-visual-container {
-  position: relative;
-  width: 100%;
-  max-width: 400px;
-}
-
-.hero-svg {
-  width: 100%;
-  height: auto;
-  filter: drop-shadow(0 0 40px rgba(83, 167, 255, 0.08));
-  animation: floatSvg 6s ease-in-out infinite;
-}
-
-@keyframes floatSvg {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
-}
-
-/* Floating labels */
-.hero-float-label {
-  position: absolute;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius-sm);
-  padding: 4px 10px;
-  white-space: nowrap;
-  box-shadow: var(--shadow-sm);
-}
-
-.hero-float-1 { top: 15%; left: -8%; animation: floatLabel 5s ease-in-out infinite; }
-.hero-float-2 { bottom: 20%; right: -5%; animation: floatLabel 6s ease-in-out infinite reverse; }
-.hero-float-3 { top: 55%; left: -12%; animation: floatLabel 7s ease-in-out infinite 1s; }
-
-@keyframes floatLabel {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
-}
-
-/* Scroll hint */
-.hero-scroll-hint {
-  position: absolute;
-  bottom: 2rem;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-light);
-  color: var(--text-muted);
-  cursor: pointer;
-  animation: scrollBounce 2s ease-in-out infinite;
-  transition: all var(--transition-fast);
-  z-index: 1;
-}
-
-.hero-scroll-hint:hover {
-  color: var(--accent-blue);
-  border-color: var(--accent-blue);
-}
-
-@keyframes scrollBounce {
-  0%, 100% { transform: translateX(-50%) translateY(0); }
-  50% { transform: translateX(-50%) translateY(5px); }
-}
-
-/* Responsive */
-@media (max-width: 900px) {
-  .hero-container {
-    grid-template-columns: 1fr;
-    text-align: center;
-  }
-
-  .hero-content {
-    align-items: center;
-    order: 1;
-  }
-
-  .hero-visual {
-    order: 2;
-    max-width: 320px;
-    margin: 0 auto;
-    transform: none;
-  }
-
-  .hero-eyebrow { justify-content: center; }
-  .hero-social-links { justify-content: center; }
-  .hero-sub { text-align: center; }
-  .hero-float-1, .hero-float-2, .hero-float-3 { display: none; }
-}
-
-/* ── CRITICAL FIX: photo must be visible on ALL screen sizes ── */
-@media (max-width: 900px) {
-  .hero-container {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    gap: 1.75rem !important;
-  }
-  .hero-visual {
-    display: flex !important;
-    order: 0 !important;
-    max-width: 230px !important;
-    width: 230px !important;
-    margin: 0 auto !important;
-    transform: none !important;
-    opacity: 1 !important;
-  }
-  .hero-content {
-    order: 1 !important;
-    align-items: center !important;
-    text-align: center !important;
-    width: 100% !important;
-  }
-  .hero-photo-wrap { max-width: 220px !important; }
-  .hero-photo      { max-width: 200px !important; }
-
-  /* Center the 2x2 grid inside centered hero content */
-  .hero-cta-grid,
-  .hero-actions {
-    margin: 1.25rem auto 0 auto !important;
-    max-width: 440px !important;
-    grid-template-rows: repeat(2, 48px) !important;
-    grid-auto-rows: 48px !important;
-  }
-}
-
-@media (max-width: 480px) {
-  .hero-name { font-size: 2.2rem; }
-  .hero-visual {
-    display: flex !important;
-    max-width: 200px !important;
-    width: 200px !important;
-  }
-  .hero-photo-wrap { max-width: 190px !important; }
-  .hero-photo      { max-width: 175px !important; }
-
-  .hero-cta-grid,
-  .hero-actions {
-    max-width: 390px !important;
-    gap: 10px !important;
-    grid-template-rows: repeat(2, 46px) !important;
-    grid-auto-rows: 46px !important;
-  }
-
-  /* All grid children AND inner buttons: 46px */
-  .hero-cta-grid > *,
-  .hero-actions > *,
-  .hero-cta-grid > a,
-  .hero-cta-grid > button,
-  .hero-cta-grid > .btn,
-  .hero-cta-grid > .share-btn-wrapper,
-  .hero-actions > a,
-  .hero-actions > button,
-  .hero-actions > .btn,
-  .hero-actions > .share-btn-wrapper {
-    height: 46px !important;
-    min-height: 46px !important;
-    max-height: 46px !important;
-  }
-
-  .hero-cta-grid .hero-cta-btn,
-  .hero-actions .hero-cta-btn,
-  .hero-cta-grid > a,
-  .hero-cta-grid > button,
-  .hero-cta-grid > .btn,
-  .hero-cta-grid .share-trigger-btn,
-  .hero-actions > a,
-  .hero-actions > button,
-  .hero-actions > .btn,
-  .hero-actions .share-trigger-btn {
-    height: 46px !important;
-    min-height: 46px !important;
-    max-height: 46px !important;
-    padding: 0 12px !important;
-    font-size: 0.84rem !important;
-    gap: 8px !important;
-  }
-}
-
-@media (max-width: 360px) {
-  .hero-name { font-size: 1.9rem; }
-  .hero-visual {
-    max-width: 165px !important;
-    width: 165px !important;
-  }
-  .hero-photo-wrap { max-width: 160px !important; }
-  .hero-photo      { max-width: 145px !important; }
-
-  .hero-cta-grid,
-  .hero-actions {
-    max-width: 330px !important;
-    gap: 8px !important;
-    grid-template-rows: repeat(2, 44px) !important;
-    grid-auto-rows: 44px !important;
-  }
-
-  /* All grid children AND inner buttons: 44px */
-  .hero-cta-grid > *,
-  .hero-actions > *,
-  .hero-cta-grid > a,
-  .hero-cta-grid > button,
-  .hero-cta-grid > .btn,
-  .hero-cta-grid > .share-btn-wrapper,
-  .hero-actions > a,
-  .hero-actions > button,
-  .hero-actions > .btn,
-  .hero-actions > .share-btn-wrapper {
-    height: 44px !important;
-    min-height: 44px !important;
-    max-height: 44px !important;
-  }
-
-  .hero-cta-grid .hero-cta-btn,
-  .hero-actions .hero-cta-btn,
-  .hero-cta-grid > a,
-  .hero-cta-grid > button,
-  .hero-cta-grid > .btn,
-  .hero-cta-grid .share-trigger-btn,
-  .hero-actions > a,
-  .hero-actions > button,
-  .hero-actions > .btn,
-  .hero-actions .share-trigger-btn {
-    height: 44px !important;
-    min-height: 44px !important;
-    max-height: 44px !important;
-    padding: 0 8px !important;
-    font-size: 0.76rem !important;
-    gap: 6px !important;
-  }
-}
-
-@media (max-width: 310px) {
-  .hero-cta-grid,
-  .hero-actions {
-    grid-template-columns: 1fr !important;
-    grid-template-rows: repeat(4, 44px) !important;
-    grid-auto-rows: 44px !important;
-    max-width: 270px !important;
-  }
-}
-
-/* ── Per-element hero stagger (in addition to block fade) ── */
-.hero-content > * {
-  opacity: 0;
-  transform: translateY(16px);
-  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-.hero-content.revealed > *:nth-child(1) { opacity: 1; transform: none; transition-delay: 0.05s; }
-.hero-content.revealed > *:nth-child(2) { opacity: 1; transform: none; transition-delay: 0.15s; }
-.hero-content.revealed > *:nth-child(3) { opacity: 1; transform: none; transition-delay: 0.25s; }
-.hero-content.revealed > *:nth-child(4) { opacity: 1; transform: none; transition-delay: 0.35s; }
-.hero-content.revealed > *:nth-child(5) { opacity: 1; transform: none; transition-delay: 0.45s; }
-.hero-content.revealed > *:nth-child(6) { opacity: 1; transform: none; transition-delay: 0.55s; }
-@media (prefers-reduced-motion: reduce) {
-  .hero-content > * { opacity: 1; transform: none; transition: none; }
-}
-
-/* ── Profile photo ── */
 .hero-photo-wrap {
   position: relative;
   width: 100%;
@@ -739,13 +330,180 @@
   animation: floatSvg 8s ease-in-out infinite;
 }
 
-@media (max-width: 900px) {
-  .hero-photo-wrap { max-width: 260px; }
-  .hero-photo { max-width: 240px; }
+@keyframes floatSvg {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
 }
 
+.hero-portrait-card {
+  width: 100%;
+  max-width: 320px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: 16px;
+  padding: 16px;
+}
+
+.hero-visual-fallback {
+  aspect-ratio: 1 / 1;
+  border-radius: 10px;
+  background-color: var(--bg-surface-2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px;
+  text-align: center;
+}
+
+.hero-fallback-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.hero-fallback-sub {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* ── Scroll Hint ───────────────────────────────────────────────────────────── */
+.hero-scroll-hint {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  color: var(--text-muted);
+  cursor: pointer;
+  z-index: 1;
+  transition:
+    color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-scroll-hint:hover {
+  color: var(--text-primary);
+  border-color: var(--border-medium);
+  background-color: var(--bg-surface-2);
+}
+
+.hero-scroll-hint:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
+}
+
+/* ── Tablet & Mobile Responsiveness ────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .hero-section {
+    padding: calc(var(--nav-height, 68px) + 32px) 0 64px;
+  }
+
+  .hero-container {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .hero-visual {
+    order: -1;
+  }
+
+  .hero-photo-wrap {
+    max-width: 260px;
+  }
+
+  .hero-photo {
+    max-width: 240px;
+  }
+
+  .hero-content {
+    align-items: center;
+    text-align: center;
+  }
+
+  .hero-eyebrow {
+    justify-content: center;
+  }
+
+  .hero-actions {
+    justify-content: center;
+  }
+
+  .hero-social-links {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 520px) {
+  .hero-photo-wrap {
+    max-width: 210px;
+  }
+
+  .hero-photo {
+    max-width: 190px;
+  }
+
+  .hero-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .hero-btn-primary {
+    grid-column: 1 / -1;
+  }
+
+  .hero-cta-btn,
+  .hero-actions .share-trigger-btn {
+    width: 100%;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+
+  .hero-actions .share-btn-wrapper {
+    width: 100%;
+  }
+
+  .hero-scroll-hint {
+    display: none;
+  }
+}
+
+/* ── Reduced Motion Support ────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  .hero-photo-ring, .hero-photo-decoration { animation: none; }
-  .hero-photo { animation: none; border-radius: 50%; }
-  .hero-photo-ring { border-radius: 50%; }
+  .hero-content,
+  .hero-visual,
+  .hero-role-text,
+  .hero-cta-btn,
+  .hero-actions .share-trigger-btn,
+  .hero-scroll-hint {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .hero-photo-ring,
+  .hero-photo-decoration {
+    animation: none;
+  }
+
+  .hero-photo {
+    animation: none;
+    border-radius: 50%;
+  }
+
+  .hero-photo-ring {
+    border-radius: 50%;
+  }
 }

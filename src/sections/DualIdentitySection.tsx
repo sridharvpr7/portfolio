@@ -105,15 +105,15 @@ export const DualIdentitySection: React.FC<DualIdentitySectionProps> = ({ skillG
                 Deepening VLSI design knowledge — from RTL Verilog to the physical layer. Understanding how billions of transistors become computation.
               </p>
               <a
-                href="#ece"
+                href="#skills"
                 className="btn btn-primary btn-sm"
                 onClick={e => {
                   e.preventDefault();
-                  const el = document.getElementById('ece');
+                  const el = document.getElementById('skills');
                   if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80, behavior: 'smooth' });
                 }}
               >
-                Explore Dedicated ECE Section &rarr;
+                Explore Hardware &amp; Software Skills &rarr;
               </a>
             </div>
           </div>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Bot, Sparkles } from 'lucide-react';
+import { Bot } from 'lucide-react';
 import {
   LAUNCHER_SIZE,
   LAUNCHER_MARGIN,
@@ -202,15 +202,12 @@ export const AiLauncher: React.FC<AiLauncherProps> = ({
         aria-label={isMinimized ? 'Restore Beyond AI Assistant' : 'Open Beyond AI Portfolio Assistant'}
         title="Beyond AI — Click to chat, drag to move"
       >
-        <div className="ai-fab-glow" aria-hidden="true" />
-        <div className="ai-fab-pulse" aria-hidden="true" />
-        <Bot className="ai-fab-icon" size={24} aria-hidden="true" />
+        <Bot className="ai-fab-icon" size={20} strokeWidth={1.5} aria-hidden="true" />
         <span className="ai-launcher-online-dot" aria-hidden="true" title="Online" />
         {hasUnread && <span className="ai-fab-unread-dot" aria-label="Unread message" />}
 
         {!isDragging && (
           <div className={`ai-fab-tooltip ${showTooltipLeft ? 'left' : 'right'}`} aria-hidden="true">
-            <Sparkles size={13} className="ai-tooltip-sparkle" />
             <span>{isMinimized ? 'Restore Beyond AI' : 'Beyond AI · Drag to move'}</span>
           </div>
         )}

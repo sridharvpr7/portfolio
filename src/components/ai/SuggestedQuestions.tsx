@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronDown, ChevronUp, Shuffle, Sparkles } from 'lucide-react';
+import { ChevronDown, ChevronUp, Shuffle } from 'lucide-react';
 import {
   POPULAR_QUESTIONS,
   SUGGESTED_QUESTION_CATEGORIES,
@@ -42,9 +42,8 @@ export const SuggestedQuestions: React.FC<SuggestedQuestionsProps> = ({
           onClick={() => setIsExpanded(prev => !prev)}
           aria-expanded={isExpanded}
         >
-          <Sparkles size={12} className="ai-suggestions-icon" aria-hidden="true" />
-          <span>Suggested Questions</span>
-          {isExpanded ? <ChevronDown size={13} /> : <ChevronUp size={13} />}
+          <span>Suggested questions</span>
+          {isExpanded ? <ChevronDown size={14} strokeWidth={1.5} /> : <ChevronUp size={14} strokeWidth={1.5} />}
         </button>
 
         <button
@@ -55,8 +54,8 @@ export const SuggestedQuestions: React.FC<SuggestedQuestionsProps> = ({
           title="Ask a random question"
           aria-label="Surprise me with a random question"
         >
-          <Shuffle size={11} aria-hidden="true" />
-          <span>Surprise me</span>
+          <Shuffle size={12} strokeWidth={1.5} aria-hidden="true" />
+          <span>Random</span>
         </button>
       </div>
 

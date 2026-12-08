@@ -6,7 +6,6 @@ import { Footer } from './components/Footer';
 import { HeroSection } from './sections/HeroSection';
 import { DualIdentitySection } from './sections/DualIdentitySection';
 import { AboutSection } from './sections/AboutSection';
-import { EceSection } from './sections/EceSection';
 import { SkillsSection } from './sections/SkillsSection';
 import { ProjectsSection } from './sections/ProjectsSection';
 import { ExperienceSection } from './sections/ExperienceSection';
@@ -61,7 +60,7 @@ import {
 })();
 
 const INTRO_SESSION_KEY = 'portfolio-intro-seen';
-const SECTION_IDS = ['hero', 'dual-identity', 'about', 'ece', 'skills', 'projects', 'github', 'experience', 'certifications', 'contact'];
+const SECTION_IDS = ['hero', 'dual-identity', 'about', 'skills', 'projects', 'github', 'experience', 'certifications', 'contact'];
 
 interface AppData {
   site: SiteConfig | null;
@@ -282,10 +281,6 @@ function App() {
 
         {site.sections.about?.visible !== false && (
           <AboutSection profile={profile} education={education} />
-        )}
-
-        {site.sections.ece?.visible !== false && (
-          <EceSection />
         )}
 
         {site.sections.skills?.visible !== false && (

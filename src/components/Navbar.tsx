@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Sun, Moon, Menu, X, ExternalLink, Globe } from 'lucide-react';
 import { useLanguage } from '../hooks/useLanguage';
 import type { NavItem, SocialLink } from '../services/contentLoader';
@@ -25,6 +25,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 }) => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const mobileToggleRef = useRef<HTMLButtonElement>(null);
   const { language, toggleLanguage, t } = useLanguage();
 
   const sorted = [...items].sort((a, b) => a.order - b.order);
@@ -52,6 +53,18 @@ export const Navbar: React.FC<NavbarProps> = ({
       document.body.style.overflow = '';
     }
     return () => { document.body.style.overflow = ''; };
+  }, [mobileOpen]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMobileOpen(false);
+        setTimeout(() => mobileToggleRef.current?.focus(), 40);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, [mobileOpen]);
 
   const handleNavClick = (href: string) => {
@@ -148,6 +161,8 @@ export const Navbar: React.FC<NavbarProps> = ({
             </a>
 
             <button
+              ref={mobileToggleRef}
+              type="button"
               className="navbar-icon-btn navbar-mobile-toggle"
               onClick={() => setMobileOpen(o => !o)}
               aria-label={mobileOpen ? 'Close menu' : 'Open menu'}

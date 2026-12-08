@@ -39,7 +39,7 @@ function createWelcomeMessage(): ChatMessageItem {
     id: 'welcome',
     sender: 'assistant',
     text:
-      "Hello! I'm **Beyond AI**, Sridhar's portfolio assistant. Ask me anything about his **ECE & VLSI** background, **full-stack projects**, **technical skills**, **certifications**, or **resume**.",
+      "Ask about Sridhar's **ECE and VLSI** background, **full-stack projects**, **technical skills**, **certifications**, or **resume**.",
     timestamp: formatTime(),
   };
 }
@@ -76,10 +76,10 @@ function saveSessionMessages(msgs: ChatMessageItem[]): void {
 }
 
 /**
- * Renders inline formatting: **bold**, *italic*, `code`, and https:// links.
+ * Renders inline formatting: **bold**, `code`, and https:// links.
  */
 function renderInlineTokens(text: string): React.ReactNode[] {
-  const tokenRegex = /(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*|https?:\/\/[^\s)]+)/g;
+  const tokenRegex = /(`[^`]+`|\*\*[^*]+\*\*|https?:\/\/[^\s)]+)/g;
   const parts: React.ReactNode[] = [];
   let lastIndex = 0;
   let match: RegExpExecArray | null;
@@ -97,8 +97,6 @@ function renderInlineTokens(text: string): React.ReactNode[] {
       );
     } else if (token.startsWith('**') && token.endsWith('**')) {
       parts.push(<strong key={`${match.index}-b`}>{token.slice(2, -2)}</strong>);
-    } else if (token.startsWith('*') && token.endsWith('*')) {
-      parts.push(<em key={`${match.index}-i`}>{token.slice(1, -1)}</em>);
     } else if (token.startsWith('http://') || token.startsWith('https://')) {
       parts.push(
         <a
@@ -133,6 +131,7 @@ export const AiAssistant: React.FC = () => {
   const [confirmClear, setConfirmClear] = useState(false);
   const [showQuickActions, setShowQuickActions] = useState(false);
   const [apiNotice, setApiNotice] = useState<string | null>(null);
+  const [lastFailedQuery, setLastFailedQuery] = useState<string | null>(null);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -252,6 +251,7 @@ export const AiAssistant: React.FC = () => {
     inFlightRef.current = true;
     setIsLoading(true);
     setApiNotice(null);
+    setLastFailedQuery(null);
     setConfirmClear(false);
 
     const userMsg: ChatMessageItem = {
@@ -288,10 +288,11 @@ export const AiAssistant: React.FC = () => {
         setMessages(prev => [...prev, assistantMsg]);
       } else {
         const errData = (await res.json().catch(() => ({}))) as { error?: string };
+        setLastFailedQuery(trimmed);
         if (res.status === 429) {
-          setApiNotice(errData.error || 'Rate limit reached. Using offline portfolio guide.');
+          setApiNotice(errData.error || 'Rate limit reached — answered using local portfolio data.');
         } else {
-          setApiNotice('Live AI service is temporarily busy — answered using verified local portfolio data.');
+          setApiNotice('Live AI service unavailable — answered using local portfolio data.');
         }
         const fallbackMsg: ChatMessageItem = {
           id: nextId('ai'),
@@ -303,7 +304,8 @@ export const AiAssistant: React.FC = () => {
         setMessages(prev => [...prev, fallbackMsg]);
       }
     } catch {
-      setApiNotice('Connection issue — answered using verified offline portfolio data.');
+      setLastFailedQuery(trimmed);
+      setApiNotice('Connection issue — answered using offline portfolio data.');
       const fallbackMsg: ChatMessageItem = {
         id: nextId('ai'),
         sender: 'assistant',
@@ -413,13 +415,13 @@ export const AiAssistant: React.FC = () => {
             <div className="ai-header">
               <div className="ai-header-info">
                 <div className="ai-avatar" aria-hidden="true">
-                  <Bot size={18} />
+                  <Bot size={16} strokeWidth={1.5} />
                   <span className="ai-status-dot" />
                 </div>
                 <div className="ai-title-wrap">
                   <div className="ai-title-row">
                     <span className="ai-title">Beyond AI</span>
-                    <span className="ai-online-badge">Online</span>
+                    <span className="ai-online-meta">Online</span>
                   </div>
                   <span className="ai-subtitle">Portfolio Assistant</span>
                 </div>
@@ -434,7 +436,7 @@ export const AiAssistant: React.FC = () => {
                   aria-label="Toggle quick actions"
                   aria-expanded={showQuickActions}
                 >
-                  <Compass size={14} />
+                  <Compass size={16} strokeWidth={1.5} />
                 </button>
                 <button
                   type="button"
@@ -443,7 +445,7 @@ export const AiAssistant: React.FC = () => {
                   title="New conversation"
                   aria-label="Start new conversation"
                 >
-                  <RotateCcw size={14} />
+                  <RotateCcw size={16} strokeWidth={1.5} />
                 </button>
                 <button
                   type="button"
@@ -452,7 +454,7 @@ export const AiAssistant: React.FC = () => {
                   title={isMinimized ? 'Restore chat' : 'Minimize chat'}
                   aria-label={isMinimized ? 'Restore chat' : 'Minimize chat'}
                 >
-                  {isMinimized ? <Maximize2 size={14} /> : <Minus size={14} />}
+                  {isMinimized ? <Maximize2 size={16} strokeWidth={1.5} /> : <Minus size={16} strokeWidth={1.5} />}
                 </button>
                 <button
                   type="button"
@@ -461,7 +463,7 @@ export const AiAssistant: React.FC = () => {
                   title="Close chat (Esc)"
                   aria-label="Close chat"
                 >
-                  <X size={14} />
+                  <X size={16} strokeWidth={1.5} />
                 </button>
               </div>
             </div>
@@ -560,11 +562,20 @@ export const AiAssistant: React.FC = () => {
                   <div ref={messagesEndRef} />
                 </div>
 
-                {/* Friendly Notice / Error Banner */}
+                {/* Friendly Notice / Retry Banner */}
                 {apiNotice && (
                   <div className="ai-notice-banner" role="status">
-                    <AlertCircle size={13} aria-hidden="true" />
-                    <span>{apiNotice}</span>
+                    <AlertCircle size={14} strokeWidth={1.5} aria-hidden="true" />
+                    <span className="ai-notice-text">{apiNotice}</span>
+                    {lastFailedQuery && !isLoading && (
+                      <button
+                        type="button"
+                        className="ai-retry-btn"
+                        onClick={() => sendMessage(lastFailedQuery)}
+                      >
+                        Retry
+                      </button>
+                    )}
                   </div>
                 )}
 
@@ -582,7 +593,7 @@ export const AiAssistant: React.FC = () => {
                       ref={textareaRef}
                       rows={1}
                       className="ai-input"
-                      placeholder="Ask about ECE, VLSI, projects, resume… (Enter to send)"
+                      placeholder="Ask a question"
                       value={inputValue}
                       onChange={(e) => setInputValue(e.target.value)}
                       onKeyDown={handleKeyDown}
@@ -601,8 +612,11 @@ export const AiAssistant: React.FC = () => {
                         title="Clear input"
                         aria-label="Clear message input"
                       >
-                        <X size={13} />
+                        <X size={14} strokeWidth={1.5} />
                       </button>
+                    )}
+                    {inputValue.length === 0 && !isLoading && (
+                      <kbd className="ai-keycap" aria-hidden="true">Enter</kbd>
                     )}
                   </div>
                   <button
@@ -611,9 +625,9 @@ export const AiAssistant: React.FC = () => {
                     onClick={() => sendMessage(inputValue)}
                     disabled={!inputValue.trim() || isLoading}
                     aria-label="Send message"
-                    title="Send (Enter)"
+                    title="Send"
                   >
-                    <Send size={15} />
+                    <Send size={16} strokeWidth={1.5} />
                   </button>
                 </div>
               </>
