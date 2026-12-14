@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Star, GitFork, ExternalLink, Code2, BookOpen, Users, Activity } from 'lucide-react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { Star, GitFork, ExternalLink, Code2, BookOpen, Users, Activity, AlertCircle, RotateCcw } from 'lucide-react';
 import { GithubIcon } from '../components/BrandIcons';
 import { useReveal } from '../hooks/useReveal';
 import './GitHubSection.css';
@@ -31,7 +31,7 @@ interface ActivityData {
   repos: GitHubRepo[];
   languages: Record<string, number>;
   cached?: boolean;
-  fallback?: boolean;
+  available?: boolean;
 }
 
 const LANGUAGE_COLORS: Record<string, string> = {
@@ -48,83 +48,35 @@ export const GitHubSection: React.FC = () => {
   const { ref: sectionRef, isVisible } = useReveal<HTMLElement>({ threshold: 0.05 });
   const [data, setData] = useState<ActivityData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [unavailable, setUnavailable] = useState(false);
 
-  useEffect(() => {
-    fetch('/api/github/activity', { signal: AbortSignal.timeout(4000) })
+  const loadGitHubActivity = useCallback(() => {
+    setLoading(true);
+    setUnavailable(false);
+
+    fetch('/api/github/activity', { signal: AbortSignal.timeout(4500) })
       .then((res) => {
-        if (!res.ok) throw new Error('Network response error');
+        if (!res.ok) throw new Error('GitHub activity unavailable');
         return res.json();
       })
       .then((json: ActivityData) => {
+        if (!json || json.available === false || !json.user || !Array.isArray(json.repos)) {
+          throw new Error('GitHub activity unavailable');
+        }
         setData(json);
+        setUnavailable(false);
         setLoading(false);
       })
       .catch(() => {
-        // Fallback default
-        setData({
-          user: {
-            login: 'sridharvpr7',
-            name: 'Sridhar VPR',
-            avatar_url: 'https://avatars.githubusercontent.com/u/102000000?v=4',
-            html_url: 'https://github.com/sridharvpr7',
-            public_repos: 8,
-            followers: 6,
-            following: 8,
-            bio: 'ECE Student | VLSI Enthusiast | Full-Stack Web Developer. Where Hardware Meets Software.',
-          },
-          repos: [
-            {
-              id: 1,
-              name: 'portfolio',
-              description: 'Beyond the Circuit — Personal technology portfolio bridging digital electronics and full-stack web engineering.',
-              html_url: 'https://github.com/sridharvpr7/portfolio',
-              stargazers_count: 5,
-              forks_count: 1,
-              language: 'TypeScript',
-              updated_at: new Date().toISOString(),
-            },
-            {
-              id: 2,
-              name: 'verilog-digital-systems',
-              description: 'Synthesizable RTL designs in Verilog HDL: 32-bit ALU, state machines, synchronous FIFOs, and pipelined registers.',
-              html_url: 'https://github.com/sridharvpr7',
-              stargazers_count: 3,
-              forks_count: 0,
-              language: 'Verilog',
-              updated_at: new Date().toISOString(),
-            },
-            {
-              id: 3,
-              name: 'iot-hardware-telemetry',
-              description: 'Embedded microcontroller sensor telemetry system with real-time web socket dashboard integration.',
-              html_url: 'https://github.com/sridharvpr7',
-              stargazers_count: 2,
-              forks_count: 0,
-              language: 'C++',
-              updated_at: new Date().toISOString(),
-            },
-            {
-              id: 4,
-              name: 'react-fullstack-starter',
-              description: 'Production-ready React 19 and Node.js REST API template with PostgreSQL database integration.',
-              html_url: 'https://github.com/sridharvpr7',
-              stargazers_count: 2,
-              forks_count: 0,
-              language: 'JavaScript',
-              updated_at: new Date().toISOString(),
-            },
-          ],
-          languages: {
-            TypeScript: 42,
-            Verilog: 26,
-            'C++': 18,
-            JavaScript: 14,
-          },
-          fallback: true,
-        });
+        setData(null);
+        setUnavailable(true);
         setLoading(false);
       });
   }, []);
+
+  useEffect(() => {
+    loadGitHubActivity();
+  }, [loadGitHubActivity]);
 
   return (
     <section id="github" className="github-section" ref={sectionRef} aria-label="GitHub Activity">
@@ -197,7 +149,7 @@ export const GitHubSection: React.FC = () => {
         )}
 
         {/* Primary Language Breakdown Bar */}
-        {data?.languages && (
+        {data?.languages && Object.keys(data.languages).length > 0 && (
           <div className={`github-languages-wrap ${isVisible ? 'revealed' : ''}`}>
             <div className="languages-header">
               <Code2 size={16} className="lang-icon" />
@@ -231,67 +183,87 @@ export const GitHubSection: React.FC = () => {
           </div>
         )}
 
+        {/* Unavailable State */}
+        {!loading && unavailable && (
+          <div className="github-profile-card revealed" role="status" style={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', color: 'var(--text-muted)' }}>
+              <AlertCircle size={18} />
+              <span>Live GitHub activity is temporarily unavailable. You can still browse repositories directly on GitHub.</span>
+            </div>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={loadGitHubActivity}
+            >
+              <RotateCcw size={14} />
+              <span>Retry</span>
+            </button>
+          </div>
+        )}
+
         {/* Repository Cards Grid */}
-        <div className={`github-repos-grid ${isVisible ? 'revealed' : ''}`}>
-          {loading ? (
-            Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="github-repo-card skeleton">
-                <div className="skeleton-title" />
-                <div className="skeleton-desc" />
-                <div className="skeleton-meta" />
-              </div>
-            ))
-          ) : (
-            data?.repos.slice(0, 6).map((repo) => (
-              <a
-                key={repo.id}
-                href={repo.html_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="github-repo-card"
-              >
-                <div className="repo-card-top">
-                  <div className="repo-name-wrap">
-                    <BookOpen size={16} className="repo-book-icon" />
-                    <h4 className="repo-title">{repo.name}</h4>
-                  </div>
-                  <ExternalLink size={14} className="repo-external-icon" />
+        {(!unavailable || loading) && (
+          <div className={`github-repos-grid ${isVisible ? 'revealed' : ''}`}>
+            {loading ? (
+              Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="github-repo-card skeleton">
+                  <div className="skeleton-title" />
+                  <div className="skeleton-desc" />
+                  <div className="skeleton-meta" />
                 </div>
-
-                <p className="repo-desc">
-                  {repo.description || 'Hardware and software development repository.'}
-                </p>
-
-                <div className="repo-footer">
-                  {repo.language && (
-                    <div className="repo-lang">
-                      <span
-                        className="repo-lang-dot"
-                        style={{ backgroundColor: LANGUAGE_COLORS[repo.language] || '#438EFF' }}
-                      />
-                      <span>{repo.language}</span>
+              ))
+            ) : (
+              data?.repos.slice(0, 6).map((repo) => (
+                <a
+                  key={repo.id}
+                  href={repo.html_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="github-repo-card"
+                >
+                  <div className="repo-card-top">
+                    <div className="repo-name-wrap">
+                      <BookOpen size={16} className="repo-book-icon" />
+                      <h4 className="repo-title">{repo.name}</h4>
                     </div>
-                  )}
-
-                  <div className="repo-counts">
-                    {repo.stargazers_count > 0 && (
-                      <span className="repo-count">
-                        <Star size={13} />
-                        {repo.stargazers_count}
-                      </span>
-                    )}
-                    {repo.forks_count > 0 && (
-                      <span className="repo-count">
-                        <GitFork size={13} />
-                        {repo.forks_count}
-                      </span>
-                    )}
+                    <ExternalLink size={14} className="repo-external-icon" />
                   </div>
-                </div>
-              </a>
-            ))
-          )}
-        </div>
+
+                  <p className="repo-desc">
+                    {repo.description || 'Hardware and software development repository.'}
+                  </p>
+
+                  <div className="repo-footer">
+                    {repo.language && (
+                      <div className="repo-lang">
+                        <span
+                          className="repo-lang-dot"
+                          style={{ backgroundColor: LANGUAGE_COLORS[repo.language] || '#438EFF' }}
+                        />
+                        <span>{repo.language}</span>
+                      </div>
+                    )}
+
+                    <div className="repo-counts">
+                      {repo.stargazers_count > 0 && (
+                        <span className="repo-count">
+                          <Star size={13} />
+                          {repo.stargazers_count}
+                        </span>
+                      )}
+                      {repo.forks_count > 0 && (
+                        <span className="repo-count">
+                          <GitFork size={13} />
+                          {repo.forks_count}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </a>
+              ))
+            )}
+          </div>
+        )}
 
         {/* GitHub Explore CTA */}
         <div className={`github-cta-wrap ${isVisible ? 'revealed' : ''}`}>

@@ -1,6 +1,7 @@
 // api/github/activity.ts
 // GET /api/github/activity
-// Fetches and caches GitHub public repository and activity data for sridharvpr7.
+// Fetches and caches real GitHub public repository and activity data for sridharvpr7.
+// Never fabricates repositories, stars, descriptions, or dates on failure.
 
 import type { ApiRequest, ApiResponse } from '../lib/response.js';
 
@@ -35,69 +36,14 @@ interface CachedData {
 
 // In-memory cache to prevent hitting GitHub public API rate limits (15 min cache)
 let cache: CachedData | null = null;
+let lastFailureAt: number | null = null;
 const CACHE_TTL_MS = 15 * 60 * 1000;
+const FAILURE_COOLDOWN_MS = 60 * 1000;
 
-// Verified Fallback Data for sridharvpr7
-const FALLBACK_DATA = {
-  user: {
-    login: 'sridharvpr7',
-    name: 'Sridhar VPR',
-    avatar_url: 'https://avatars.githubusercontent.com/u/102000000?v=4',
-    html_url: 'https://github.com/sridharvpr7',
-    public_repos: 8,
-    followers: 6,
-    following: 8,
-    bio: 'ECE Student | VLSI Enthusiast | Full-Stack Web Developer. Where Hardware Meets Software.',
-  },
-  repos: [
-    {
-      id: 1,
-      name: 'portfolio',
-      description: 'Beyond the Circuit — Personal technology portfolio bridging digital electronics and full-stack web engineering.',
-      html_url: 'https://github.com/sridharvpr7/portfolio',
-      stargazers_count: 5,
-      forks_count: 1,
-      language: 'TypeScript',
-      updated_at: new Date().toISOString(),
-    },
-    {
-      id: 2,
-      name: 'verilog-digital-systems',
-      description: 'Synthesizable RTL designs in Verilog HDL: 32-bit ALU, state machines, synchronous FIFOs, and pipelined registers.',
-      html_url: 'https://github.com/sridharvpr7',
-      stargazers_count: 3,
-      forks_count: 0,
-      language: 'Verilog',
-      updated_at: new Date().toISOString(),
-    },
-    {
-      id: 3,
-      name: 'iot-hardware-telemetry',
-      description: 'Embedded microcontroller sensor telemetry system with real-time web socket dashboard integration.',
-      html_url: 'https://github.com/sridharvpr7',
-      stargazers_count: 2,
-      forks_count: 0,
-      language: 'C++',
-      updated_at: new Date().toISOString(),
-    },
-    {
-      id: 4,
-      name: 'react-fullstack-starter',
-      description: 'Production-ready React 19 and Node.js REST API template with PostgreSQL database integration.',
-      html_url: 'https://github.com/sridharvpr7',
-      stargazers_count: 2,
-      forks_count: 0,
-      language: 'JavaScript',
-      updated_at: new Date().toISOString(),
-    },
-  ],
-  languages: {
-    TypeScript: 42,
-    Verilog: 26,
-    'C++': 18,
-    JavaScript: 14,
-  },
-};
+export function clearGitHubActivityCache(): void {
+  cache = null;
+  lastFailureAt = null;
+}
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   if (req.method !== 'GET') {
@@ -114,6 +60,25 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       languages: cache.languages,
       cached: true,
       lastUpdated: new Date(cache.timestamp).toISOString(),
+    });
+  }
+
+  // Negative cache cooldown: avoid hammering upstream GitHub API during an outage
+  if (lastFailureAt !== null && now - lastFailureAt < FAILURE_COOLDOWN_MS) {
+    if (cache) {
+      return res.status(200).json({
+        user: cache.user,
+        repos: cache.repos,
+        languages: cache.languages,
+        cached: true,
+        stale: true,
+        lastUpdated: new Date(cache.timestamp).toISOString(),
+      });
+    }
+    return res.status(503).json({
+      ok: false,
+      available: false,
+      error: 'GitHub activity is temporarily unavailable.',
     });
   }
 
@@ -139,11 +104,21 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     ]);
 
     if (!userRes.ok || !reposRes.ok) {
-      // If rate limited or unavailable, return fallback data
-      return res.status(200).json({
-        ...FALLBACK_DATA,
-        cached: false,
-        fallback: true,
+      lastFailureAt = now;
+      if (cache) {
+        return res.status(200).json({
+          user: cache.user,
+          repos: cache.repos,
+          languages: cache.languages,
+          cached: true,
+          stale: true,
+          lastUpdated: new Date(cache.timestamp).toISOString(),
+        });
+      }
+      return res.status(503).json({
+        ok: false,
+        available: false,
+        error: 'GitHub activity is temporarily unavailable.',
       });
     }
 
@@ -161,7 +136,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       updated_at: r.updated_at,
     }));
 
-    // Calculate language frequencies
+    // Calculate language frequencies from real repos
     const languageCounts: Record<string, number> = {};
     repos.forEach((r) => {
       if (r.language) {
@@ -175,19 +150,20 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       languages[lang] = Math.round((count / totalLang) * 100);
     }
 
+    lastFailureAt = null;
     cache = {
       user: {
         login: user.login || 'sridharvpr7',
-        name: user.name || 'Sridhar VPR',
-        avatar_url: user.avatar_url || FALLBACK_DATA.user.avatar_url,
+        name: user.name || user.login || 'sridharvpr7',
+        avatar_url: user.avatar_url || '',
         html_url: user.html_url || 'https://github.com/sridharvpr7',
-        public_repos: user.public_repos ?? FALLBACK_DATA.user.public_repos,
-        followers: user.followers ?? FALLBACK_DATA.user.followers,
-        following: user.following ?? FALLBACK_DATA.user.following,
-        bio: user.bio || FALLBACK_DATA.user.bio,
+        public_repos: user.public_repos ?? repos.length,
+        followers: user.followers ?? 0,
+        following: user.following ?? 0,
+        bio: user.bio ?? null,
       },
       repos,
-      languages: Object.keys(languages).length > 0 ? languages : FALLBACK_DATA.languages,
+      languages,
       timestamp: now,
     };
 
@@ -196,14 +172,24 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       repos: cache.repos,
       languages: cache.languages,
       cached: false,
-      lastUpdated: new Date().toISOString(),
+      lastUpdated: new Date(now).toISOString(),
     });
   } catch {
-    // Network or timeout failure — serve fallback cleanly
-    return res.status(200).json({
-      ...FALLBACK_DATA,
-      cached: false,
-      fallback: true,
+    lastFailureAt = now;
+    if (cache) {
+      return res.status(200).json({
+        user: cache.user,
+        repos: cache.repos,
+        languages: cache.languages,
+        cached: true,
+        stale: true,
+        lastUpdated: new Date(cache.timestamp).toISOString(),
+      });
+    }
+    return res.status(503).json({
+      ok: false,
+      available: false,
+      error: 'GitHub activity is temporarily unavailable.',
     });
   }
 }

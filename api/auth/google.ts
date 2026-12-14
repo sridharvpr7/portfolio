@@ -7,9 +7,9 @@ import { v4 as uuidv4 } from 'uuid';
 import type { ApiRequest, ApiResponse } from '../lib/response.js';
 import { getDb } from '../db/client.js';
 import { createSession, setSessionCookie } from '../lib/session.js';
-import { rateLimit, maybePruneStore } from '../lib/ratelimit.js';
+import { rateLimit, maybePruneStore, getClientIp } from '../lib/ratelimit.js';
 import { getConfig } from '../lib/config.js';
-import { verifyGoogleIdToken } from '../lib/googleAuth.js';
+import { verifyGoogleIdToken, MAX_GOOGLE_CREDENTIAL_LENGTH } from '../lib/googleAuth.js';
 
 const client = new OAuth2Client();
 
@@ -27,15 +27,15 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   }
 
   // Rate limit: 10 attempts per IP per 5 minutes
-  const ip = String(req.headers['x-forwarded-for'] || 'unknown').split(',')[0].trim();
+  const ip = getClientIp(req);
   const rl = rateLimit(`auth:${ip}`, 10, 5 * 60_000);
   if (!rl.allowed) {
     return res.status(429).json({ error: 'Too many requests' });
   }
 
   const { credential } = (req.body || {}) as { credential?: string };
-  if (!credential || typeof credential !== 'string') {
-    return res.status(400).json({ error: 'Missing credential' });
+  if (!credential || typeof credential !== 'string' || credential.length > MAX_GOOGLE_CREDENTIAL_LENGTH) {
+    return res.status(400).json({ error: 'Missing or invalid credential' });
   }
 
   const clientId = process.env.GOOGLE_CLIENT_ID;
@@ -62,7 +62,19 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   try {
     const sql = getDb();
 
-    // Upsert visitor account — trust ONLY server-verified claims
+    // Reject login if this Google account was previously deleted
+    const existingRows = (await sql`
+      SELECT id, deleted_at
+      FROM visitor_accounts
+      WHERE google_sub = ${googleSub}
+      LIMIT 1
+    `) as Array<{ id: string; deleted_at: Date | null }>;
+
+    if (existingRows[0]?.deleted_at) {
+      return res.status(403).json({ error: 'This account has been deleted.' });
+    }
+
+    // Upsert visitor account — trust ONLY server-verified claims; never resurrect deleted accounts
     const rows = (await sql`
       INSERT INTO visitor_accounts (google_sub, display_name, email, first_seen_at, last_seen_at, total_visits)
       VALUES (${googleSub}, ${name}, ${email}, NOW(), NOW(), 1)
@@ -70,6 +82,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         SET last_seen_at = NOW(),
             total_visits = visitor_accounts.total_visits + 1,
             display_name = EXCLUDED.display_name
+        WHERE visitor_accounts.deleted_at IS NULL
       RETURNING id, total_visits, first_seen_at, display_name
     `) as Array<{
       id: string;
@@ -80,8 +93,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
 
     const account = rows[0];
     if (!account) {
-      console.error('[auth/google] Database returned no rows on account upsert');
-      return res.status(500).json({ error: 'Database error' });
+      return res.status(403).json({ error: 'This account has been deleted.' });
     }
 
     const sessionToken = uuidv4();

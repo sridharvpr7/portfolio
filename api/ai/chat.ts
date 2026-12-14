@@ -4,7 +4,7 @@
 // Securely answers queries based strictly on verified portfolio facts.
 
 import type { ApiRequest, ApiResponse } from '../lib/response.js';
-import { rateLimit, maybePruneStore } from '../lib/ratelimit.js';
+import { rateLimit, maybePruneStore, getClientIp } from '../lib/ratelimit.js';
 
 interface ChatMessage {
   role: 'user' | 'assistant';
@@ -280,7 +280,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   maybePruneStore();
 
   // Rate limiting: 20 requests per minute per IP
-  const ip = String(req.headers['x-forwarded-for'] || 'unknown').split(',')[0].trim();
+  const ip = getClientIp(req);
   const rl = rateLimit(`ai:${ip}`, 20, 60_000);
   if (!rl.allowed) {
     return res.status(429).json({
