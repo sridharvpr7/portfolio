@@ -30,9 +30,6 @@ export interface ApiHandlers {
   contact?: ApiHandler;
   aiChat?: ApiHandler;
   githubActivity?: ApiHandler;
-  sayHi?: ApiHandler;
-  adminSettings?: ApiHandler;
-  adminVisitors?: ApiHandler;
 }
 
 // ── Cache header logic ────────────────────────────────────────────────────────
@@ -73,91 +70,29 @@ export function isSpaRoute(urlPath: string): boolean {
 
 // ── JSON body parser ──────────────────────────────────────────────────────────
 
-export const MAX_JSON_BODY_BYTES = 64 * 1024; // 64 KB strict JSON body limit
-
-export class PayloadTooLargeError extends Error {
-  readonly status = 413;
-  constructor(message = 'Payload too large') {
-    super(message);
-    this.name = 'PayloadTooLargeError';
-  }
-}
-
-export class MalformedJsonError extends Error {
-  readonly status = 400;
-  constructor(message = 'Invalid JSON payload') {
-    super(message);
-    this.name = 'MalformedJsonError';
-  }
-}
-
 /**
- * Reads the request body up to `maxBytes` and parses it as JSON.
- * Rejects with `PayloadTooLargeError` (HTTP 413) if the body exceeds `maxBytes`.
- * Rejects with `MalformedJsonError` (HTTP 400) if the JSON is malformed.
- * Returns an empty object if the content-type is not application/json or the body is empty.
+ * Reads the request body and parses it as JSON.
+ * Returns an empty object if the content-type is not application/json,
+ * if the body is empty, or if the JSON is malformed.
+ * Never throws.
  */
-export function parseJsonBody(
-  req: IncomingMessage,
-  maxBytes: number = MAX_JSON_BODY_BYTES
-): Promise<Record<string, unknown>> {
-  return new Promise((resolve, reject) => {
-    const ct = (req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
+export function parseJsonBody(req: IncomingMessage): Promise<Record<string, unknown>> {
+  return new Promise((resolve) => {
+    const ct = (req.headers['content-type'] || '').split(';')[0].trim();
     if (ct !== 'application/json') {
       resolve({});
       return;
     }
-
-    const declaredLen = Number(req.headers['content-length']);
-    if (Number.isFinite(declaredLen) && declaredLen > maxBytes) {
-      reject(new PayloadTooLargeError());
-      return;
-    }
-
-    const chunks: Buffer[] = [];
-    let totalBytes = 0;
-    let settled = false;
-
-    req.on('data', (chunk: Buffer | string) => {
-      if (settled) return;
-      const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk, 'utf8');
-      totalBytes += buf.length;
-      if (totalBytes > maxBytes) {
-        settled = true;
-        chunks.length = 0;
-        if (typeof req.destroy === 'function') {
-          req.destroy();
-        }
-        reject(new PayloadTooLargeError());
-        return;
-      }
-      chunks.push(buf);
-    });
-
+    let data = '';
+    req.on('data', (chunk: Buffer | string) => { data += chunk.toString(); });
     req.on('end', () => {
-      if (settled) return;
-      settled = true;
-      if (chunks.length === 0) {
-        resolve({});
-        return;
-      }
-      const raw = Buffer.concat(chunks).toString('utf8');
-      if (!raw.trim()) {
-        resolve({});
-        return;
-      }
       try {
-        resolve(JSON.parse(raw) as Record<string, unknown>);
+        resolve(JSON.parse(data) as Record<string, unknown>);
       } catch {
-        reject(new MalformedJsonError('Invalid JSON payload'));
+        resolve({});
       }
     });
-
-    req.on('error', () => {
-      if (settled) return;
-      settled = true;
-      resolve({});
-    });
+    req.on('error', () => resolve({}));
   });
 }
 
@@ -243,9 +178,6 @@ export async function dispatchApi(
   if (path === '/api/contact')          { if (handlers?.contact) await handlers.contact(apiReq, apiRes); return true; }
   if (path === '/api/ai/chat')          { if (handlers?.aiChat) await handlers.aiChat(apiReq, apiRes); return true; }
   if (path === '/api/github/activity')  { if (handlers?.githubActivity) await handlers.githubActivity(apiReq, apiRes); return true; }
-  if (path === '/api/say-hi')           { if (handlers?.sayHi) await handlers.sayHi(apiReq, apiRes); return true; }
-  if (path === '/api/admin/settings')   { if (handlers?.adminSettings) await handlers.adminSettings(apiReq, apiRes); return true; }
-  if (path === '/api/admin/visitors')   { if (handlers?.adminVisitors) await handlers.adminVisitors(apiReq, apiRes); return true; }
   if (path === '/api/telegram/webhook' || path === '/api/telegram/webhook/') {
     if (handlers?.telegramWebhook) await handlers.telegramWebhook(apiReq, apiRes);
     return true;

@@ -22,8 +22,6 @@ import { fileURLToPath } from 'node:url';
 import {
   dispatchApi,
   parseJsonBody,
-  PayloadTooLargeError,
-  MalformedJsonError,
   getCacheHeader,
   isSpaRoute,
 } from './api/server-router.ts';
@@ -94,9 +92,6 @@ async function loadHandlers() {
     { default: contact },
     { default: aiChat },
     { default: githubActivity },
-    { default: sayHi },
-    { default: adminSettings },
-    { default: adminVisitors },
   ] = await Promise.all([
     import('./api/track.ts'),
     import('./api/heartbeat.ts'),
@@ -109,9 +104,6 @@ async function loadHandlers() {
     import('./api/contact.ts'),
     import('./api/ai/chat.ts'),
     import('./api/github/activity.ts'),
-    import('./api/say-hi.ts'),
-    import('./api/admin/settings.ts'),
-    import('./api/admin/visitors.ts'),
   ]);
 
   return {
@@ -126,9 +118,6 @@ async function loadHandlers() {
     contact,
     aiChat,
     githubActivity,
-    sayHi,
-    adminSettings,
-    adminVisitors,
   };
 }
 
@@ -142,25 +131,12 @@ async function router(req, res, handlers) {
 
   // ── API routes ────────────────────────────────────────────────────────────
   if (path.startsWith('/api/')) {
+    // Parse JSON body (Vercel does this automatically; we replicate it here)
+    req.body = await parseJsonBody(req);
+
     try {
-      // Parse JSON body with strict size limit (Vercel does this automatically; we replicate it here)
-      req.body = await parseJsonBody(req);
       await dispatchApi(req, res, handlers);
     } catch (err) {
-      if (err instanceof PayloadTooLargeError || (err && err.status === 413)) {
-        if (!res.headersSent) {
-          res.writeHead(413, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ error: 'Payload too large' }));
-        }
-        return;
-      }
-      if (err instanceof MalformedJsonError || (err && err.status === 400)) {
-        if (!res.headersSent) {
-          res.writeHead(400, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ error: 'Invalid JSON payload' }));
-        }
-        return;
-      }
       console.error(`[server] Unhandled error in ${path}:`, err);
       if (!res.headersSent) {
         res.writeHead(500, { 'Content-Type': 'application/json' });

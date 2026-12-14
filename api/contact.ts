@@ -5,7 +5,7 @@
 
 import crypto from 'node:crypto';
 import type { ApiRequest, ApiResponse } from './lib/response.js';
-import { rateLimit, maybePruneStore, getClientIp } from './lib/ratelimit.js';
+import { rateLimit, maybePruneStore } from './lib/ratelimit.js';
 import { notifyContactSubmission } from './lib/telegram.js';
 import { sendContactAutoReply } from './lib/email.js';
 import { getDb } from './db/client.js';
@@ -16,54 +16,6 @@ interface ContactRequestBody {
   subject?: string;
   message?: string;
   _hp?: string;
-  skipAutoReply?: boolean;
-}
-
-interface ContactSubmissionRow {
-  submission_id: string;
-  email_sent: boolean;
-  telegram_sent: boolean;
-  email_error?: string | null;
-  telegram_error?: string | null;
-}
-
-const CLIENT_EMAILJS_SKIP_MARKER = 'Skipped server auto-reply (client EmailJS mode)';
-
-function buildDuplicateResponse(existing: ContactSubmissionRow) {
-  const telemetryConfirmed = Boolean(
-    existing.email_sent ||
-    existing.telegram_sent ||
-    existing.email_error != null ||
-    existing.telegram_error != null
-  );
-  const clientAutoReplyReported = existing.email_error === CLIENT_EMAILJS_SKIP_MARKER;
-
-  const autoReplyProvider = !telemetryConfirmed
-    ? 'unknown'
-    : existing.email_sent
-      ? 'resend'
-      : clientAutoReplyReported
-        ? 'client_emailjs_unverified'
-        : 'none';
-
-  // Never report emailSent: false as proof that no acknowledgment was sent when client EmailJS was used
-  // or when telemetry is unconfirmed.
-  const emailSent = !telemetryConfirmed || clientAutoReplyReported
-    ? null
-    : existing.email_sent;
-
-  return {
-    ok: true,
-    submissionId: existing.submission_id,
-    duplicate: true,
-    emailSent,
-    resendEmailSent: telemetryConfirmed ? existing.email_sent : null,
-    autoReplyProvider,
-    telemetryStatus: telemetryConfirmed ? 'confirmed' : 'unconfirmed',
-    message: existing.email_sent
-      ? 'Message already received! An acknowledgment email was previously sent to your inbox.'
-      : 'Message already received! Thank you for getting in touch.',
-  };
 }
 
 // In-memory sliding cache as resilient fallback if database is offline/unconfigured
@@ -90,8 +42,8 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   maybePruneStore();
   pruneRecentSubmissions();
 
-  // Rate limiting by trusted client IP (5 requests per minute)
-  const ip = getClientIp(req);
+  // Rate limiting by client IP (5 requests per minute)
+  const ip = String(req.headers['x-forwarded-for'] || 'unknown').split(',')[0].trim();
   const rl = rateLimit(`contact:${ip}`, 5, 60_000);
   if (!rl.allowed) {
     return res.status(429).json({ error: 'Too many requests. Please wait a moment before sending another message.' });
@@ -104,53 +56,35 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     return res.status(200).json({ ok: true, submissionId: 'ack_bot' });
   }
 
-  if (body.skipAutoReply !== undefined && typeof body.skipAutoReply !== 'boolean') {
-    return res.status(400).json({ error: 'Invalid skipAutoReply flag.' });
-  }
-  const skipAutoReply = body.skipAutoReply === true;
+  const name = String(body.name || '').trim();
+  const email = String(body.email || '').trim().toLowerCase();
+  const subject = String(body.subject || '').trim();
+  const message = String(body.message || '').trim();
 
-  if (
-    typeof body.name !== 'string' ||
-    typeof body.email !== 'string' ||
-    typeof body.subject !== 'string' ||
-    typeof body.message !== 'string'
-  ) {
-    return res.status(400).json({ error: 'Invalid contact payload.' });
+  // Input validation
+  if (!name || name.length > 100) {
+    return res.status(400).json({ error: 'Please enter a valid name (1-100 characters).' });
   }
-
-  // Reject header injection characters in single-line fields
-  if (/[\r\n]/.test(body.name) || /[\r\n]/.test(body.email) || /[\r\n]/.test(body.subject)) {
-    return res.status(400).json({ error: 'Invalid characters in form fields.' });
-  }
-
-  const name = body.name.trim();
-  const email = body.email.trim().toLowerCase();
-  const subject = body.subject.trim();
-  const message = body.message.trim();
-
-  // Strict input validation
-  if (name.length < 2 || name.length > 100) {
-    return res.status(400).json({ error: 'Please enter a valid name (2-100 characters).' });
-  }
-  if (!email || !/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(email) || email.length > 200) {
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) {
     return res.status(400).json({ error: 'Please enter a valid email address.' });
   }
-  if (subject.length < 2 || subject.length > 200) {
-    return res.status(400).json({ error: 'Please enter a valid subject (2-200 characters).' });
+  if (!subject || subject.length > 200) {
+    return res.status(400).json({ error: 'Please enter a valid subject (1-200 characters).' });
   }
-  if (message.length < 10 || message.length > 5000) {
-    return res.status(400).json({ error: 'Please enter a message (between 10 and 5000 characters).' });
+  if (!message || message.length < 5 || message.length > 5000) {
+    return res.status(400).json({ error: 'Please enter a message (between 5 and 5000 characters).' });
   }
 
   // Generate SHA-256 idempotency key based on message contents and sender
   const hash = crypto.createHash('sha256').update(`${email}:${subject}:${message}`).digest('hex');
   const idempotencyKey = `contact:${hash}`;
 
-  // 1. Fast-path duplicate check in Neon DB (avoids consuming recipient quota on retries)
+  // 1. Persistent idempotency check via Neon PostgreSQL
   if (process.env.DATABASE_URL) {
     try {
       const sql = getDb();
 
+      // Ensure idempotency schema exists
       await sql`
         CREATE TABLE IF NOT EXISTS contact_submissions (
           id               UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -170,91 +104,60 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       `;
 
       const existingRows = await sql`
-        SELECT submission_id, email_sent, telegram_sent, email_error, telegram_error
-        FROM contact_submissions
-        WHERE idempotency_key = ${idempotencyKey}
+        SELECT submission_id, email_sent, telegram_sent, created_at 
+        FROM contact_submissions 
+        WHERE idempotency_key = ${idempotencyKey} 
         LIMIT 1
-      ` as ContactSubmissionRow[];
+      ` as Array<{ submission_id: string; email_sent: boolean; telegram_sent: boolean }>;
 
       if (existingRows.length > 0) {
-        const existing = existingRows[0]!;
+        const existing = existingRows[0];
         console.log(`[contact] Duplicate submission prevented via Neon DB idempotency key: ${idempotencyKey}`);
-        return res.status(200).json(buildDuplicateResponse(existing));
+        return res.status(200).json({
+          ok: true,
+          submissionId: existing.submission_id,
+          duplicate: true,
+          emailSent: existing.email_sent,
+          message: existing.email_sent
+            ? 'Message already received! An acknowledgment email was previously sent to your inbox.'
+            : 'Message already received! Thank you for getting in touch.',
+        });
       }
     } catch (dbErr) {
-      console.error('[contact] Database idempotency lookup failed:', dbErr instanceof Error ? dbErr.message : String(dbErr));
-      return res.status(503).json({
-        error: 'Contact service is temporarily unavailable. Please try again shortly.',
-      });
+      console.warn('[contact] Database idempotency lookup warning:', dbErr instanceof Error ? dbErr.message : String(dbErr));
     }
   }
 
-  // In-memory duplicate fallback (only used when DATABASE_URL is not configured)
-  if (!process.env.DATABASE_URL) {
-    const memExisting = recentSubmissions.get(idempotencyKey);
-    if (memExisting && Date.now() - memExisting.timestamp < 30_000) {
-      console.log(`[contact] Duplicate submission prevented via in-memory cache: ${idempotencyKey}`);
-      return res.status(200).json({
-        ok: true,
-        submissionId: memExisting.id,
-        duplicate: true,
-        emailSent: false,
-        message: 'Message already received! Thank you.',
-      });
-    }
-  }
-
-  // Enforce per-recipient rate limit for every new valid submission regardless of skipAutoReply
-  const emailRl = rateLimit(`contact:email:${email}`, 2, 15 * 60_000);
-  if (!emailRl.allowed) {
-    return res.status(429).json({ error: 'Too many submissions for this email address. Please wait before trying again.' });
+  // In-memory duplicate fallback (within 30s)
+  const memExisting = recentSubmissions.get(idempotencyKey);
+  if (memExisting && Date.now() - memExisting.timestamp < 30_000) {
+    console.log(`[contact] Duplicate submission prevented via in-memory cache: ${idempotencyKey}`);
+    return res.status(200).json({
+      ok: true,
+      submissionId: memExisting.id,
+      duplicate: true,
+      emailSent: false,
+      message: 'Message already received! Thank you.',
+    });
   }
 
   const submissionId = `sub_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+  recentSubmissions.set(idempotencyKey, { id: submissionId, timestamp: Date.now() });
 
-  // 2. Atomic PostgreSQL insert — only the winner of concurrent requests sends notifications
+  // Record initial submission row in Neon DB
   if (process.env.DATABASE_URL) {
     try {
       const sql = getDb();
-      const inserted = await sql`
+      await sql`
         INSERT INTO contact_submissions (
           idempotency_key, submission_id, visitor_name, visitor_email, subject, message
         ) VALUES (
           ${idempotencyKey}, ${submissionId}, ${name}, ${email}, ${subject}, ${message}
-        )
-        ON CONFLICT (idempotency_key) DO NOTHING
-        RETURNING submission_id
-      ` as Array<{ submission_id: string }>;
-
-      if (inserted.length === 0) {
-        const conflictRows = await sql`
-          SELECT submission_id, email_sent, telegram_sent, email_error, telegram_error
-          FROM contact_submissions
-          WHERE idempotency_key = ${idempotencyKey}
-          LIMIT 1
-        ` as ContactSubmissionRow[];
-
-        const existing = conflictRows[0];
-        if (!existing?.submission_id) {
-          console.error(`[contact] Atomic conflict occurred, but existing row could not be retrieved: ${idempotencyKey}`);
-          return res.status(503).json({
-            error: 'Contact service is temporarily unavailable. Please try again shortly.',
-          });
-        }
-
-        console.log(`[contact] Concurrent duplicate prevented via atomic DB conflict: ${idempotencyKey}`);
-        return res.status(200).json(buildDuplicateResponse(existing));
-      }
+        ) ON CONFLICT (idempotency_key) DO NOTHING
+      `;
     } catch (dbInsertErr) {
-      console.error('[contact] Database submission persistence failed:', dbInsertErr instanceof Error ? dbInsertErr.message : String(dbInsertErr));
-      return res.status(503).json({
-        error: 'Contact service is temporarily unavailable. Please try again shortly.',
-      });
+      console.warn('[contact] Database insert warning:', dbInsertErr instanceof Error ? dbInsertErr.message : String(dbInsertErr));
     }
-  }
-
-  if (!process.env.DATABASE_URL) {
-    recentSubmissions.set(idempotencyKey, { id: submissionId, timestamp: Date.now() });
   }
 
   // 2. Dispatch Telegram notification (verified independently)
@@ -278,33 +181,28 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     console.error('[contact] Telegram notification failed:', telegramError);
   }
 
-  // 3. Dispatch automated acknowledgment email via Resend (email_sent tracks server-side Resend only)
+  // 3. Dispatch automated acknowledgment email via Resend (verified independently)
   let emailSent = false;
-  let emailError: string | null = skipAutoReply
-    ? CLIENT_EMAILJS_SKIP_MARKER
-    : null;
-  if (!skipAutoReply) {
-    try {
-      const emailRes = await sendContactAutoReply({
-        to: email,
-        name,
-        subject,
-        replyTo: 'sridharvpr7@gmail.com',
-        submissionId,
-      });
-      emailSent = Boolean(emailRes.ok);
-      if (!emailRes.ok) {
-        emailError = emailRes.error || 'Unknown email delivery error';
-        console.warn(`[contact] Auto-reply email delivery failed for ${email}: ${emailError}`);
-      }
-    } catch (emailErr) {
-      emailError = emailErr instanceof Error ? emailErr.message : String(emailErr);
-      console.error('[contact] Resend auto-reply exception:', emailError);
+  let emailError: string | null = null;
+  try {
+    const emailRes = await sendContactAutoReply({
+      to: email,
+      name,
+      subject,
+      replyTo: 'sridharvpr7@gmail.com',
+      submissionId,
+    });
+    emailSent = Boolean(emailRes.ok);
+    if (!emailRes.ok) {
+      emailError = emailRes.error || 'Unknown email delivery error';
+      console.warn(`[contact] Auto-reply email delivery failed for ${email}: ${emailError}`);
     }
+  } catch (emailErr) {
+    emailError = emailErr instanceof Error ? emailErr.message : String(emailErr);
+    console.error('[contact] Resend auto-reply exception:', emailError);
   }
 
-  // 4. Update Neon DB with delivery telemetry (do not retry notifications if persistence fails)
-  let telemetryPersisted = !process.env.DATABASE_URL;
+  // 4. Update Neon DB with delivery telemetry
   if (process.env.DATABASE_URL) {
     try {
       const sql = getDb();
@@ -316,10 +214,8 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
             email_error = ${emailError}
         WHERE submission_id = ${submissionId}
       `;
-      telemetryPersisted = true;
     } catch (dbUpdateErr) {
-      telemetryPersisted = false;
-      console.warn('[contact] Database telemetry update failed:', dbUpdateErr instanceof Error ? dbUpdateErr.message : String(dbUpdateErr));
+      console.warn('[contact] Database status update warning:', dbUpdateErr instanceof Error ? dbUpdateErr.message : String(dbUpdateErr));
     }
   }
 
@@ -332,9 +228,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     ok: true,
     submissionId,
     emailSent,
-    resendEmailSent: emailSent,
     telegramSent,
-    telemetryPersisted,
     message: responseMessage,
   });
 }

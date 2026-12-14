@@ -73,13 +73,6 @@
           "level": "beginner",
           "icon": "mongodb",
           "description": "Document stores, aggregations"
-        },
-        {
-          "id": "mysql",
-          "name": "MySQL",
-          "level": "beginner",
-          "icon": "mysql",
-          "description": "Relational database, SQL queries, tables and joins"
         }
       ]
     },

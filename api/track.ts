@@ -5,14 +5,10 @@
 import { v4 as uuidv4 } from 'uuid';
 import type { ApiRequest, ApiResponse } from './lib/response.js';
 import { getDb } from './db/client.js';
-import { getAuthenticatedVisitor, setTrackingCookie } from './lib/session.js';
-import { rateLimit, maybePruneStore, getClientIp } from './lib/ratelimit.js';
+import { getAuthenticatedVisitor } from './lib/session.js';
+import { rateLimit, maybePruneStore } from './lib/ratelimit.js';
 import { notifyVisitor } from './lib/telegram.js';
 import { isAnalyticsEnabled, isTelegramEnabled, getConfig } from './lib/config.js';
-import { getSiteSettings } from './lib/settings.js';
-
-const VISITOR_ID_REGEX = /^[a-zA-Z0-9_-]{8,64}$/;
-const SESSION_TOKEN_REGEX = /^[a-zA-Z0-9_-]{8,128}$/;
 
 const BOT_PATTERNS = /bot|crawler|spider|headless|preview|lighthouse|pagespeed/i;
 
@@ -46,7 +42,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     return res.status(200).json({ ok: true, disabled: true });
   }
 
-  const ip = getClientIp(req);
+  const ip = String(req.headers['x-forwarded-for'] || 'unknown').split(',')[0].trim();
   const rl = rateLimit(`track:${ip}`, 5, 60_000);
   if (!rl.allowed) {
     return res.status(429).json({ error: 'Too many requests' });
@@ -54,44 +50,30 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
 
   const body = (req.body || {}) as {
     sessionToken?: string;
-    visitorId?: string;
     pagePath?: string;
     referrer?: string;
   };
 
-  if (body.sessionToken !== undefined) {
-    if (typeof body.sessionToken !== 'string' || !SESSION_TOKEN_REGEX.test(body.sessionToken)) {
-      return res.status(400).json({ error: 'Invalid sessionToken' });
-    }
-  }
   const sessionToken = body.sessionToken || uuidv4();
-  const visitorId =
-    typeof body.visitorId === 'string' && VISITOR_ID_REGEX.test(body.visitorId.trim())
-      ? body.visitorId.trim()
-      : null;
   const pagePath = sanitizePath(body.pagePath || '/');
   const referrer = typeof body.referrer === 'string' ? body.referrer.slice(0, 200) : null;
   const ua = String(req.headers['user-agent'] || '');
   const { isBot, deviceClass } = classifyUserAgent(ua);
 
   const cfg = getConfig();
-  const settings = await getSiteSettings();
-  const session = await getAuthenticatedVisitor(req);
-
-  if (!session && !settings.anonymousTrackingEnabled) {
-    return res.status(200).json({ ok: true, skipped: true, anonymousTrackingDisabled: true });
-  }
-
-  if (isBot && !settings.anonymousTrackingEnabled) {
+  if (isBot && !cfg.visitorAnalytics.anonymousTracking) {
     return res.status(200).json({ ok: true, skipped: true });
   }
+
+  // Check if authenticated visitor
+  const session = await getAuthenticatedVisitor(req);
 
   try {
     const sql = getDb();
 
     await sql`
-      INSERT INTO visit_events (session_token, visitor_id, visitor_account_id, page_path, referrer, user_agent_class, is_bot)
-      VALUES (${sessionToken}, ${visitorId}, ${session?.sub ?? null}, ${pagePath}, ${referrer}, ${deviceClass}, ${isBot})
+      INSERT INTO visit_events (session_token, visitor_account_id, page_path, referrer, user_agent_class, is_bot)
+      VALUES (${sessionToken}, ${session?.sub ?? null}, ${pagePath}, ${referrer}, ${deviceClass}, ${isBot})
     `;
 
     // Upsert into active_sessions for live counter
@@ -101,32 +83,6 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       ON CONFLICT (session_token) DO UPDATE
         SET last_heartbeat_at = NOW(), page_path = EXCLUDED.page_path
     `;
-
-    // Upsert visitor_profiles for returning-visitor recognition (non-bot)
-    if (visitorId && !isBot) {
-      await sql`
-        INSERT INTO visitor_profiles (
-          visitor_id, visitor_type, visitor_account_id, first_seen_at, last_seen_at, total_visits
-        ) VALUES (
-          ${visitorId},
-          ${session ? 'google' : 'anonymous'},
-          ${session?.sub ?? null},
-          NOW(),
-          NOW(),
-          1
-        )
-        ON CONFLICT (visitor_id) DO UPDATE SET
-          visitor_type = CASE
-            WHEN visitor_profiles.visitor_account_id IS NOT NULL OR EXCLUDED.visitor_account_id IS NOT NULL THEN 'google'
-            WHEN visitor_profiles.visitor_type = 'say_hi' AND visitor_profiles.deleted_at IS NULL THEN 'say_hi'
-            ELSE 'anonymous'
-          END,
-          visitor_account_id = COALESCE(visitor_profiles.visitor_account_id, EXCLUDED.visitor_account_id),
-          last_seen_at = NOW(),
-          total_visits = visitor_profiles.total_visits + 1,
-          updated_at = NOW()
-      `.catch(() => {});
-    }
 
     // Telegram notification (skip bots, skip if disabled)
     if (isTelegramEnabled() && !isBot) {
@@ -174,12 +130,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       }
     }
 
-    const trackingProof = setTrackingCookie(res, sessionToken);
-    return res.status(200).json({
-      ok: true,
-      sessionToken,
-      ...(trackingProof ? { trackingProof } : {}),
-    });
+    return res.status(200).json({ ok: true, sessionToken });
   } catch (err) {
     console.error('[track] Database operation failed:', err instanceof Error ? (err.stack || err.message) : err);
     // Never expose raw DB error messages to client

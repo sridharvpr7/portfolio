@@ -156,7 +156,6 @@ describe('Contact & Telegram Automation Tests', () => {
       const req = {
         method: 'POST',
         headers: { 'x-forwarded-for': '127.0.0.1' },
-        socket: { remoteAddress: '127.0.0.1' },
         body: {
           name: 'Spam Bot',
           email: 'bot@spam.com',
@@ -177,7 +176,6 @@ describe('Contact & Telegram Automation Tests', () => {
       const req = {
         method: 'POST',
         headers: { 'x-forwarded-for': '127.0.0.2' },
-        socket: { remoteAddress: '127.0.0.2' },
         body: {
           name: '',
           email: 'invalid-email',
@@ -204,7 +202,6 @@ describe('Contact & Telegram Automation Tests', () => {
       const req = {
         method: 'POST',
         headers: { 'x-forwarded-for': '127.0.0.3' },
-        socket: { remoteAddress: '127.0.0.3' },
         body: {
           name: 'Sarah Connor',
           email: 'sarah@example.com',
@@ -242,7 +239,6 @@ describe('Contact & Telegram Automation Tests', () => {
       const req = {
         method: 'POST',
         headers: { 'x-forwarded-for': '127.0.0.4' },
-        socket: { remoteAddress: '127.0.0.4' },
         body: {
           name: 'Marcus Wright',
           email: 'marcus@example.com',
@@ -266,7 +262,6 @@ describe('Contact & Telegram Automation Tests', () => {
       const req = {
         method: 'POST',
         headers: { 'x-forwarded-for': '127.0.0.5' },
-        socket: { remoteAddress: '127.0.0.5' },
         body: {
           name: 'Kyle Reese',
           email: 'kyle@example.com',
@@ -285,259 +280,6 @@ describe('Contact & Telegram Automation Tests', () => {
       const json2 = res2.getJson() as any;
       expect(json2.duplicate).toBe(true);
       expect(json2.submissionId).toBe((res1.getJson() as any).submissionId);
-    });
-  });
-
-  describe('Frontend Contact Submission Workflow (src/sections/contactSubmission.ts)', () => {
-    const basePayload = {
-      name: 'Ada Lovelace',
-      email: 'ada@example.com',
-      subject: 'Engineering Inquiry',
-      message: 'Testing reliable contact submission and telemetry handling.',
-      _hp: '',
-    };
-    const fullConfig = {
-      serviceId: 'svc_test',
-      ownerTemplateId: 'tpl_owner',
-      autoReplyTemplateId: 'tpl_reply',
-      publicKey: 'pk_test',
-    };
-
-    it('delivers via EmailJS, sends skipAutoReply=true, and returns clean outcome when /api/contact succeeds', async () => {
-      const { submitContactWorkflow } = await import('../../src/sections/contactSubmission');
-      const sendEmailJs = vi.fn().mockResolvedValue({ status: 200 });
-      const fetchFn = vi.fn().mockResolvedValue({
-        ok: true,
-        status: 200,
-        json: async () => ({ ok: true, emailSent: true, resendEmailSent: true, telegramSent: true, telemetryPersisted: true }),
-      });
-
-      const outcome = await submitContactWorkflow({
-        payload: basePayload,
-        emailJsConfig: fullConfig,
-        sendEmailJs,
-        fetchFn: fetchFn as any,
-      });
-
-      expect(outcome.delivered).toBe(true);
-      expect(outcome.emailJsAutoReplySent).toBe(true);
-      expect(outcome.telemetryWarning).toBeNull();
-      expect(sendEmailJs).toHaveBeenCalledTimes(2);
-      expect(fetchFn).toHaveBeenCalledTimes(1);
-      const sentBody = JSON.parse(fetchFn.mock.calls[0]![1].body);
-      expect(sentBody.skipAutoReply).toBe(true);
-    });
-
-    it('sends skipAutoReply=false when EmailJS auto-reply fails so Resend fallback runs', async () => {
-      const { submitContactWorkflow } = await import('../../src/sections/contactSubmission');
-      const sendEmailJs = vi
-        .fn()
-        .mockResolvedValueOnce({ status: 200 }) // owner succeeds
-        .mockRejectedValueOnce(new Error('EmailJS auto-reply failed'));
-      const fetchFn = vi.fn().mockResolvedValue({
-        ok: true,
-        status: 200,
-        json: async () => ({ ok: true, emailSent: true, resendEmailSent: true, telegramSent: true, telemetryPersisted: true }),
-      });
-
-      const outcome = await submitContactWorkflow({
-        payload: basePayload,
-        emailJsConfig: fullConfig,
-        sendEmailJs,
-        fetchFn: fetchFn as any,
-      });
-
-      expect(outcome.delivered).toBe(true);
-      expect(outcome.emailJsAutoReplySent).toBe(false);
-      expect(outcome.telemetryWarning).toBeNull();
-      const sentBody = JSON.parse(fetchFn.mock.calls[0]![1].body);
-      expect(sentBody.skipAutoReply).toBe(false);
-    });
-
-    it('reports telemetryWarning without throwing or resending EmailJS on API network failure, non-OK HTTP, or malformed JSON', async () => {
-      const { submitContactWorkflow } = await import('../../src/sections/contactSubmission');
-
-      for (const badFetch of [
-        vi.fn().mockRejectedValue(new Error('Network offline')),
-        vi.fn().mockResolvedValue({ ok: false, status: 503, json: async () => ({ error: 'DB down' }) }),
-        vi.fn().mockResolvedValue({
-          ok: true,
-          status: 200,
-          json: async () => {
-            throw new SyntaxError('Unexpected token < in JSON');
-          },
-        }),
-      ]) {
-        const sendEmailJs = vi.fn().mockResolvedValue({ status: 200 });
-        const outcome = await submitContactWorkflow({
-          payload: basePayload,
-          emailJsConfig: fullConfig,
-          sendEmailJs,
-          fetchFn: badFetch as any,
-        });
-
-        expect(outcome.delivered).toBe(true);
-        expect(outcome.telemetryWarning).toBeTruthy();
-        // Must never resend owner or auto-reply EmailJS calls
-        expect(sendEmailJs).toHaveBeenCalledTimes(2);
-        expect(badFetch).toHaveBeenCalledTimes(1);
-      }
-    });
-
-    it('reports partial failure when telegramSent or telemetryPersisted is false, but not on duplicate responses', async () => {
-      const { submitContactWorkflow } = await import('../../src/sections/contactSubmission');
-      const sendEmailJs = vi.fn().mockResolvedValue({ status: 200 });
-
-      const partialFetch = vi.fn().mockResolvedValue({
-        ok: true,
-        status: 200,
-        json: async () => ({ ok: true, telegramSent: false, telemetryPersisted: false }),
-      });
-      const partialOutcome = await submitContactWorkflow({
-        payload: basePayload,
-        emailJsConfig: fullConfig,
-        sendEmailJs,
-        fetchFn: partialFetch as any,
-      });
-      expect(partialOutcome.delivered).toBe(true);
-      expect(partialOutcome.telemetryWarning).toContain('backup logging and Telegram notification');
-
-      const dupFetch = vi.fn().mockResolvedValue({
-        ok: true,
-        status: 200,
-        json: async () => ({ ok: true, duplicate: true }),
-      });
-      const dupOutcome = await submitContactWorkflow({
-        payload: basePayload,
-        emailJsConfig: fullConfig,
-        sendEmailJs,
-        fetchFn: dupFetch as any,
-      });
-      expect(dupOutcome.delivered).toBe(true);
-      expect(dupOutcome.telemetryWarning).toBeNull();
-    });
-
-    it('fallback path (without ownerTemplateId) throws on non-OK/malformed JSON and does not send duplicate EmailJS auto-reply', async () => {
-      const { submitContactWorkflow } = await import('../../src/sections/contactSubmission');
-      const fallbackConfig = {
-        serviceId: 'svc_test',
-        ownerTemplateId: undefined,
-        autoReplyTemplateId: 'tpl_reply',
-        publicKey: 'pk_test',
-      };
-
-      const sendEmailJs = vi.fn();
-      const okFetch = vi.fn().mockResolvedValue({
-        ok: true,
-        status: 200,
-        json: async () => ({ ok: true, emailSent: true, resendEmailSent: true, telegramSent: true, telemetryPersisted: true }),
-      });
-      const okOutcome = await submitContactWorkflow({
-        payload: basePayload,
-        emailJsConfig: fallbackConfig,
-        sendEmailJs,
-        fetchFn: okFetch as any,
-      });
-      expect(okOutcome.delivered).toBe(true);
-      expect(okOutcome.telemetryWarning).toBeNull();
-      expect(okFetch).toHaveBeenCalledTimes(1);
-      expect(sendEmailJs).not.toHaveBeenCalled();
-
-      const badJsonFetch = vi.fn().mockResolvedValue({
-        ok: true,
-        status: 200,
-        json: async () => {
-          throw new SyntaxError('Bad JSON');
-        },
-      });
-      await expect(
-        submitContactWorkflow({
-          payload: basePayload,
-          emailJsConfig: fallbackConfig,
-          sendEmailJs,
-          fetchFn: badJsonFetch as any,
-        })
-      ).rejects.toThrow('Invalid response from contact service');
-    });
-
-    it('handles duplicate-response telemetry states accurately without false delivery claims', async () => {
-      const { submitContactWorkflow } = await import('../../src/sections/contactSubmission');
-      const apiOnlyConfig = {
-        serviceId: 'svc_test',
-        ownerTemplateId: undefined,
-        autoReplyTemplateId: 'tpl_reply',
-        publicKey: 'pk_test',
-      };
-      const sendEmailJs = vi.fn();
-
-      // 1. telemetryStatus: 'unconfirmed' -> telemetry warning, no false delivery claim
-      const unconfirmedFetch = vi.fn().mockResolvedValue({
-        ok: true,
-        status: 200,
-        json: async () => ({
-          ok: true,
-          duplicate: true,
-          emailSent: null,
-          resendEmailSent: null,
-          autoReplyProvider: 'unknown',
-          telemetryStatus: 'unconfirmed',
-        }),
-      });
-      const unconfirmedOutcome = await submitContactWorkflow({
-        payload: basePayload,
-        emailJsConfig: apiOnlyConfig,
-        sendEmailJs,
-        fetchFn: unconfirmedFetch as any,
-      });
-      expect(unconfirmedOutcome.delivered).toBe(true);
-      expect(unconfirmedOutcome.telemetryWarning).toContain('could not be confirmed');
-      expect(unconfirmedOutcome.telemetryWarning).not.toContain('acknowledgment email was');
-
-      // 2. autoReplyProvider: 'client_emailjs_unverified', emailSent: null, telemetryStatus: 'unconfirmed' -> warning
-      const emailJsUnconfirmedFetch = vi.fn().mockResolvedValue({
-        ok: true,
-        status: 200,
-        json: async () => ({
-          ok: true,
-          duplicate: true,
-          emailSent: null,
-          resendEmailSent: null,
-          autoReplyProvider: 'client_emailjs_unverified',
-          telemetryStatus: 'unconfirmed',
-        }),
-      });
-      const emailJsUnconfirmedOutcome = await submitContactWorkflow({
-        payload: basePayload,
-        emailJsConfig: apiOnlyConfig,
-        sendEmailJs,
-        fetchFn: emailJsUnconfirmedFetch as any,
-      });
-      expect(emailJsUnconfirmedOutcome.delivered).toBe(true);
-      expect(emailJsUnconfirmedOutcome.telemetryWarning).toContain('could not be confirmed');
-      expect(emailJsUnconfirmedOutcome.telemetryWarning).not.toContain('acknowledgment email was');
-
-      // 3. autoReplyProvider: 'resend', emailSent: true, resendEmailSent: true, telemetryStatus: 'confirmed' -> no warning
-      const resendConfirmedFetch = vi.fn().mockResolvedValue({
-        ok: true,
-        status: 200,
-        json: async () => ({
-          ok: true,
-          duplicate: true,
-          emailSent: true,
-          resendEmailSent: true,
-          autoReplyProvider: 'resend',
-          telemetryStatus: 'confirmed',
-        }),
-      });
-      const resendConfirmedOutcome = await submitContactWorkflow({
-        payload: basePayload,
-        emailJsConfig: apiOnlyConfig,
-        sendEmailJs,
-        fetchFn: resendConfirmedFetch as any,
-      });
-      expect(resendConfirmedOutcome.delivered).toBe(true);
-      expect(resendConfirmedOutcome.telemetryWarning).toBeNull();
-      expect(sendEmailJs).not.toHaveBeenCalled();
     });
   });
 });

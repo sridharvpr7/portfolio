@@ -588,28 +588,18 @@ export async function setupTelegramWebhook(
   const token = process.env.TELEGRAM_BOT_TOKEN;
   if (!token) return { ok: false, description: 'TELEGRAM_BOT_TOKEN is not configured' };
 
-  const webhookSecret = process.env.TELEGRAM_WEBHOOK_SECRET;
-  if (!webhookSecret) {
-    return { ok: false, description: 'TELEGRAM_WEBHOOK_SECRET is not configured' };
-  }
-
-  const configuredBase = (process.env.APP_BASE_URL || 'https://sridhar-vpr-portfolio.onrender.com').replace(/\/+$/, '');
-  const candidate = (baseUrl || configuredBase).replace(/\/+$/, '');
-
-  // Never accept an arbitrary webhook origin — must match configured APP_BASE_URL and use HTTPS
-  if (!candidate.startsWith('https://') || candidate !== configuredBase) {
-    return { ok: false, description: 'Invalid or untrusted webhook base URL' };
-  }
-
-  const webhookUrl = `${candidate}/api/telegram/webhook`;
+  const host = baseUrl || process.env.APP_BASE_URL || 'https://sridhar-vpr-portfolio.onrender.com';
+  const webhookUrl = `${host.replace(/\/+$/, '')}/api/telegram/webhook`;
 
   try {
     const payload: Record<string, unknown> = {
       url: webhookUrl,
       drop_pending_updates: dropPendingUpdates,
       allowed_updates: ['message', 'edited_message', 'channel_post'],
-      secret_token: webhookSecret,
     };
+    if (process.env.TELEGRAM_WEBHOOK_SECRET) {
+      payload.secret_token = process.env.TELEGRAM_WEBHOOK_SECRET;
+    }
 
     const res = await fetch(`${TG_API}/bot${token}/setWebhook`, {
       method: 'POST',

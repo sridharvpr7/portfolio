@@ -1,10 +1,8 @@
 // api/lib/googleAuth.ts
 // Verifies Google ID tokens using google-auth-library
-// Validates token signature, issuer, audience, expiration, and email verification.
+// Validates token signature, issuer, audience, and expiration
 
 import { OAuth2Client } from 'google-auth-library';
-
-export const MAX_GOOGLE_CREDENTIAL_LENGTH = 4096;
 
 export interface VerifiedGoogleUser {
   sub: string;
@@ -21,7 +19,7 @@ export async function verifyGoogleIdToken(
   clientId: string,
   client: OAuth2Client = new OAuth2Client()
 ): Promise<VerifiedGoogleUser> {
-  if (!token || typeof token !== 'string' || token.length > MAX_GOOGLE_CREDENTIAL_LENGTH) {
+  if (!token || typeof token !== 'string') {
     throw new Error('Missing or invalid token');
   }
   if (!clientId || typeof clientId !== 'string') {
@@ -34,23 +32,11 @@ export async function verifyGoogleIdToken(
   });
 
   const payload = ticket.getPayload();
-  if (
-    !payload ||
-    typeof payload.sub !== 'string' ||
-    !payload.sub ||
-    payload.sub.length > 255 ||
-    typeof payload.email !== 'string' ||
-    !payload.email ||
-    payload.email.length > 320
-  ) {
+  if (!payload || !payload.sub || !payload.email) {
     throw new Error('Invalid token payload: missing sub or email');
   }
 
-  if (payload.email_verified !== true) {
-    throw new Error('Google email is not verified');
-  }
-
-  const name = (payload.name || payload.given_name || payload.email).slice(0, 120);
+  const name = payload.name || payload.given_name || payload.email;
 
   return {
     sub: payload.sub,

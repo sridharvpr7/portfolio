@@ -248,13 +248,6 @@
   color: #fca5a5;
 }
 
-.contact-status.warning {
-  background: rgba(245, 158, 11, 0.1);
-  border: 1px solid rgba(245, 158, 11, 0.25);
-  color: #fcd34d;
-  margin-top: 0.75rem;
-}
-
 .contact-fallback {
   margin-top: 0.5rem;
   text-align: center;

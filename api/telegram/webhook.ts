@@ -2,7 +2,6 @@
 // POST /api/telegram/webhook — Incoming Telegram Bot webhook update handler
 // GET  /api/telegram/webhook — Safe Telegram integration diagnostics & webhook verification
 
-import crypto from 'node:crypto';
 import type { ApiRequest, ApiResponse } from '../lib/response.js';
 import { getDb } from '../db/client.js';
 import {
@@ -14,6 +13,10 @@ import {
   recordTelegramUpdate,
   recordTelegramCommand,
   getTelegramActivity,
+  getTelegramWebhookInfo,
+  getTelegramBotInfo,
+  setupTelegramWebhook,
+  deleteTelegramWebhook,
 } from '../lib/telegram.js';
 import { getConfig } from '../lib/config.js';
 import { rateLimit } from '../lib/ratelimit.js';
@@ -41,15 +44,42 @@ interface TelegramUpdate {
 }
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
-  // ── 1. GET: Safe Health-Check Only (no admin mutations, no bot identity leak) ──
+  // ── 1. GET: Diagnostics & Webhook Health Endpoint ───────────────────────────
   if (req.method === 'GET') {
-    if (req.query?.action) {
-      return res.status(403).json({ error: 'Administrative webhook actions are disabled on GET' });
-    }
-
     const tokenConfigured = Boolean(process.env.TELEGRAM_BOT_TOKEN);
     const secretConfigured = Boolean(process.env.TELEGRAM_WEBHOOK_SECRET);
     const allowedChatIds = getAllowedChatIds();
+    const maskedChatIds = allowedChatIds.map((id) =>
+      id.length > 4 ? `${id.slice(0, 2)}***${id.slice(-2)}` : '***'
+    );
+
+    // Optional query actions: setWebhook / deleteWebhook
+    const action = req.query?.action;
+    let actionResult: Record<string, unknown> | undefined;
+
+    if (action === 'setWebhook') {
+      const drop = req.query?.drop === '1' || req.query?.drop === 'true';
+      actionResult = await setupTelegramWebhook(
+        (req.query?.url as string) || process.env.APP_BASE_URL,
+        drop
+      );
+    } else if (action === 'deleteWebhook') {
+      const drop = req.query?.drop === '1' || req.query?.drop === 'true';
+      actionResult = await deleteTelegramWebhook(drop);
+    }
+
+    // Probe live Telegram Bot API if token is available
+    let liveBot: Record<string, unknown> | undefined;
+    let liveWebhook: Record<string, unknown> | undefined;
+
+    if (tokenConfigured) {
+      const [botRes, whRes] = await Promise.all([
+        getTelegramBotInfo(),
+        getTelegramWebhookInfo(),
+      ]);
+      if (botRes.ok) liveBot = botRes.bot;
+      if (whRes.ok) liveWebhook = whRes.info;
+    }
 
     return res.status(200).json({
       ok: true,
@@ -58,9 +88,15 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       configured: {
         botToken: tokenConfigured,
         chatId: allowedChatIds.length > 0,
+        allowedChatIdsCount: allowedChatIds.length,
+        allowedChatIdsMasked: maskedChatIds,
         webhookSecret: secretConfigured,
       },
+      webhookEndpoint: `${(process.env.APP_BASE_URL || 'https://sridhar-vpr-portfolio.onrender.com').replace(/\/+$/, '')}/api/telegram/webhook`,
       activity: getTelegramActivity(),
+      ...(liveBot ? { bot: liveBot } : {}),
+      ...(liveWebhook ? { webhookInfo: liveWebhook } : {}),
+      ...(actionResult ? { actionResult } : {}),
     });
   }
 
@@ -69,29 +105,20 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     return res.status(405).json({ error: 'Method Not Allowed' });
   }
 
-  // ── 3. Validate Bot Token & Webhook Secret (fail closed) ────────────────────
+  // ── 3. Validate Bot Token configuration ─────────────────────────────────────
   if (!process.env.TELEGRAM_BOT_TOKEN) {
     console.warn('[telegram/webhook] Update received, but TELEGRAM_BOT_TOKEN is not configured on Render.');
     return res.status(503).json({ error: 'TELEGRAM_BOT_TOKEN not configured' });
   }
 
+  // ── 4. Verify webhook secret token header if configured ────────────────────
   const webhookSecret = process.env.TELEGRAM_WEBHOOK_SECRET;
-  if (!webhookSecret) {
-    console.error('[telegram/webhook] 503: TELEGRAM_WEBHOOK_SECRET is not configured; failing closed.');
-    return res.status(503).json({ error: 'TELEGRAM_WEBHOOK_SECRET not configured' });
-  }
-
-  const rawHeader = req.headers['x-telegram-bot-api-secret-token'];
-  const headerSecret = typeof rawHeader === 'string' ? rawHeader : '';
-  const expectedBuf = Buffer.from(webhookSecret, 'utf8');
-  const receivedBuf = Buffer.from(headerSecret, 'utf8');
-  const secretsMatch =
-    receivedBuf.length === expectedBuf.length &&
-    crypto.timingSafeEqual(receivedBuf, expectedBuf);
-
-  if (!secretsMatch) {
-    console.warn('[telegram/webhook] 403 Forbidden: Secret token header missing or mismatch.');
-    return res.status(403).json({ error: 'Webhook secret mismatch' });
+  if (webhookSecret) {
+    const headerSecret = req.headers['x-telegram-bot-api-secret-token'];
+    if (headerSecret !== webhookSecret) {
+      console.warn('[telegram/webhook] 403 Forbidden: Secret token header mismatch.');
+      return res.status(403).json({ error: 'Webhook secret mismatch' });
+    }
   }
 
   // ── 5. Record update telemetry & extract message payload ────────────────────
@@ -107,25 +134,39 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     return res.status(200).json({ ok: true, ignored: 'no_text_or_chat' });
   }
 
-  // ── 6. Authorization check (BEFORE per-chat rate-limit to prevent store pollution & bot spam) ──
-  const allowedChatIds = getAllowedChatIds();
-
-  if (allowedChatIds.length === 0) {
-    console.warn(`[telegram/webhook] Message received from chatId ${chatId}, but TELEGRAM_CHAT_ID is not configured.`);
-    return res.status(200).json({ ok: true, status: 'not_configured' });
-  }
-
-  if (!allowedChatIds.includes(String(chatId))) {
-    console.warn(`[telegram/webhook] Unauthorized message ignored from chatId: ${chatId}`);
-    return res.status(200).json({ ok: true, status: 'unauthorized' });
-  }
-
-  // ── 7. Rate limit commands for authorized owner chat: 20 per minute ──────────
+  // ── 6. Rate limit commands per chat ID: 20 per minute ───────────────────────
   const rl = rateLimit(`telegram:${chatId}`, 20, 60_000);
   if (!rl.allowed) {
     console.warn(`[telegram/webhook] Rate limit exceeded for chatId ${chatId}`);
     await sendTelegram('⏳ Rate limit reached. Please wait a minute before sending more commands.', chatId);
     return res.status(200).json({ ok: true, status: 'rate_limited' });
+  }
+
+  // ── 7. Authorization check ──────────────────────────────────────────────────
+  const allowedChatIds = getAllowedChatIds();
+
+  // If owner hasn't configured TELEGRAM_CHAT_ID yet, provide friendly discovery notice
+  if (allowedChatIds.length === 0) {
+    console.warn(`[telegram/webhook] Message received from chatId ${chatId}, but TELEGRAM_CHAT_ID is not configured in Render.`);
+    await sendTelegram(
+      `👋 *Welcome to Sridhar\\'s Portfolio Bot\\!*\n\n` +
+      `Your Telegram Chat ID is: \`${esc(String(chatId))}\`\n\n` +
+      `⚠️ *Setup Required:* Add \`TELEGRAM_CHAT_ID=${esc(String(chatId))}\` to your Render Dashboard Environment Variables to authorize analytics commands\\.`,
+      chatId
+    );
+    return res.status(200).json({ ok: true, status: 'setup_notice_sent' });
+  }
+
+  // If configured, verify incoming chatId is in allowed list
+  if (!allowedChatIds.includes(String(chatId))) {
+    console.warn(`[telegram/webhook] Unauthorized command from chatId: ${chatId}`);
+    await sendTelegram(
+      `⛔ *Access Denied*\n\n` +
+      `Your Telegram Chat ID is: \`${esc(String(chatId))}\`\\.\n\n` +
+      `This bot provides private analytics for sridhar-vpr-portfolio.onrender.com\\. If you are the owner, add your Chat ID to \`TELEGRAM_CHAT_ID\` in Render\\.`,
+      chatId
+    );
+    return res.status(200).json({ ok: true, status: 'unauthorized_notice_sent' });
   }
 
   // ── 8. Command Parsing & Central Router ──────────────────────────────────────
