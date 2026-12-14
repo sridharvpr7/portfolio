@@ -302,7 +302,7 @@ describe('28. JSON Body Parsing', () => {
     expect(result).toEqual({});
   });
 
-  it('returns empty object for malformed JSON', async () => {
+  it('rejects malformed JSON with MalformedJsonError (400)', async () => {
     const socket = new Socket();
     const req = new IncomingMessage(socket);
     req.headers['content-type'] = 'application/json';
@@ -313,8 +313,7 @@ describe('28. JSON Body Parsing', () => {
       req.emit('end');
     });
 
-    const result = await parsePromise;
-    expect(result).toEqual({});
+    await expect(parsePromise).rejects.toMatchObject({ status: 400, name: 'MalformedJsonError' });
   });
 
   it('returns empty object for empty JSON body', async () => {

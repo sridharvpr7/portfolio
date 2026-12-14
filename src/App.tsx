@@ -20,6 +20,8 @@ import { LanguageProvider } from './hooks/useLanguage';
 const AiAssistant = lazy(() => import('./components/AiAssistant').then(m => ({ default: m.AiAssistant })));
 const CommandPalette = lazy(() => import('./components/CommandPalette').then(m => ({ default: m.CommandPalette })));
 const ResumePage = lazy(() => import('./pages/ResumePage').then(m => ({ default: m.ResumePage })));
+const AdminPage = lazy(() => import('./pages/AdminPage').then(m => ({ default: m.AdminPage })));
+const SayHiWidget = lazy(() => import('./components/SayHiWidget').then(m => ({ default: m.SayHiWidget })));
 import {
   loadProfile,
   loadSiteConfig,
@@ -248,6 +250,23 @@ function App() {
     );
   }
 
+  if (currentPath === '/admin') {
+    return (
+      <LanguageProvider>
+        <Suspense fallback={
+          <div style={{ minHeight: '100vh', background: '#080A0F', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#38bdf8', fontFamily: 'JetBrains Mono' }}>
+            Loading admin dashboard...
+          </div>
+        }>
+          <AdminPage onBack={() => {
+            window.history.pushState({}, '', '/');
+            window.dispatchEvent(new PopStateEvent('popstate'));
+          }} />
+        </Suspense>
+      </LanguageProvider>
+    );
+  }
+
   return (
     <LanguageProvider>
       <CustomCursor />
@@ -318,6 +337,9 @@ function App() {
       />
 
       {/* Global interactive overlays — code-split and lazy-loaded */}
+      <Suspense fallback={null}>
+        <SayHiWidget />
+      </Suspense>
       <Suspense fallback={null}>
         <AiAssistant />
       </Suspense>
