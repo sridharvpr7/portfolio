@@ -20,6 +20,7 @@ import { LanguageProvider } from './hooks/useLanguage';
 const AiAssistant = lazy(() => import('./components/AiAssistant').then(m => ({ default: m.AiAssistant })));
 const CommandPalette = lazy(() => import('./components/CommandPalette').then(m => ({ default: m.CommandPalette })));
 const ResumePage = lazy(() => import('./pages/ResumePage').then(m => ({ default: m.ResumePage })));
+const SayHiWidget = lazy(() => import('./components/SayHiWidget').then(m => ({ default: m.SayHiWidget })));
 import {
   loadProfile,
   loadSiteConfig,
@@ -318,6 +319,9 @@ function App() {
       />
 
       {/* Global interactive overlays — code-split and lazy-loaded */}
+      <Suspense fallback={null}>
+        <SayHiWidget />
+      </Suspense>
       <Suspense fallback={null}>
         <AiAssistant />
       </Suspense>

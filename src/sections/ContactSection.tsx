@@ -6,6 +6,7 @@ import { ShareButton } from '../components/ShareButton';
 import { useReveal } from '../hooks/useReveal';
 import { useLanguage } from '../hooks/useLanguage';
 import type { ContactData, SocialLink } from '../services/contentLoader';
+import { submitContactWorkflow } from './contactSubmission';
 import './ContactSection.css';
 
 interface ContactSectionProps {
@@ -69,6 +70,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ contact, socialL
   const [errors, setErrors] = useState<FieldErrors>({});
   const [sendStatus, setSendStatus] = useState<SendStatus>('idle');
   const [errorMsg, setErrorMsg] = useState('');
+  const [telemetryWarning, setTelemetryWarning] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   // Prevent duplicate submissions
   const submittingRef = useRef(false);
@@ -132,92 +134,29 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ contact, socialL
     submittingRef.current = true;
     setSendStatus('sending');
     setErrorMsg('');
+    setTelemetryWarning(null);
 
     try {
-      const visitorName = fields.name.trim();
-      const visitorEmail = fields.email.trim();
-      const messageSubject = fields.subject.trim();
-      const messageBody = fields.message.trim();
-
-      // 1. Send Primary Owner Notification
-      if (EMAILJS_OWNER_TEMPLATE_ID) {
-        const ownerParams = {
-          from_name: visitorName,
-          from_email: visitorEmail,
-          to_name: 'Sridhar',
-          name: visitorName,
-          email: visitorEmail,
-          subject: messageSubject,
-          message: messageBody,
-          reply_to: visitorEmail,
-        };
-
-        await emailjs.send(
-          EMAILJS_SERVICE_ID,
-          EMAILJS_OWNER_TEMPLATE_ID,
-          ownerParams,
-          { publicKey: EMAILJS_PUBLIC_KEY }
-        );
-      } else {
-        // Fallback to /api/contact if owner template ID is not yet defined in env
-        const res = await fetch('/api/contact', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: visitorName,
-            email: visitorEmail,
-            subject: messageSubject,
-            message: messageBody,
-            _hp: fields._hp,
-          }),
-        });
-
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.ok) {
-          throw new Error(data.error || 'Failed to submit contact message');
-        }
-      }
-
-      // 2. Send Second EmailJS Template: Automatic Visitor Acknowledgement
-      // (Requirement: Auto-reply template uses {{from_email}} as recipient, {{from_name}} as greeting,
-      // and reply_to: sridharvpr7@gmail.com. Do not pass to_email.)
-      if (EMAILJS_AUTOREPLY_TEMPLATE_ID) {
-        try {
-          const autoReplyParams = {
-            from_name: visitorName,
-            from_email: visitorEmail,
-            reply_to: 'sridharvpr7@gmail.com',
-            subject: messageSubject,
-            message: messageBody,
-          };
-
-          await emailjs.send(
-            EMAILJS_SERVICE_ID,
-            EMAILJS_AUTOREPLY_TEMPLATE_ID,
-            autoReplyParams,
-            { publicKey: EMAILJS_PUBLIC_KEY }
-          );
-        } catch (autoReplyErr) {
-          console.warn('[contact] EmailJS auto-reply delivery warning:', autoReplyErr);
-        }
-      }
-
-      // 3. Optional background telemetry / Telegram notification
-      if (EMAILJS_OWNER_TEMPLATE_ID) {
-        fetch('/api/contact', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: visitorName,
-            email: visitorEmail,
-            subject: messageSubject,
-            message: messageBody,
-            _hp: fields._hp,
-          }),
-        }).catch(() => {});
-      }
+      const outcome = await submitContactWorkflow({
+        payload: {
+          name: fields.name.trim(),
+          email: fields.email.trim(),
+          subject: fields.subject.trim(),
+          message: fields.message.trim(),
+          _hp: fields._hp,
+        },
+        emailJsConfig: {
+          serviceId: EMAILJS_SERVICE_ID,
+          ownerTemplateId: EMAILJS_OWNER_TEMPLATE_ID,
+          autoReplyTemplateId: EMAILJS_AUTOREPLY_TEMPLATE_ID,
+          publicKey: EMAILJS_PUBLIC_KEY,
+        },
+        sendEmailJs: (serviceId, templateId, params, options) =>
+          emailjs.send(serviceId, templateId, params, options),
+      });
 
       lastSubmittedKey.current = submissionKey;
+      setTelemetryWarning(outcome.telemetryWarning);
       setSendStatus('success');
       setFields({ name: '', email: '', subject: '', message: '', _hp: '' });
     } catch (err) {
@@ -321,10 +260,18 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ contact, socialL
             </div>
 
             {sendStatus === 'success' ? (
-              <div className="contact-status success" role="alert">
-                <CheckCircle size={16} />
-                {t('contact_sent')}
-              </div>
+              <>
+                <div className="contact-status success" role="alert">
+                  <CheckCircle size={16} />
+                  {t('contact_sent')}
+                </div>
+                {telemetryWarning && (
+                  <div className="contact-status warning" role="status">
+                    <AlertCircle size={16} />
+                    {telemetryWarning}
+                  </div>
+                )}
+              </>
             ) : (
                   <form
                     ref={formRef}

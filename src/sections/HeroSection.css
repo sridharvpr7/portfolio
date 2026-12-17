@@ -144,22 +144,26 @@
   margin: 0;
 }
 
-/* ── Unified Hero CTA Buttons (Exact 44px height & consistent style) ───────── */
+/* ── Unified Hero CTA Buttons (Balanced 2-col grid, exact 44px height) ─────── */
 .hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   width: 100%;
-  max-width: 560px;
+  max-width: 460px;
   margin-top: 8px;
+}
+
+.hero-btn-primary {
+  grid-column: 1 / -1;
 }
 
 .hero-cta-btn,
 .hero-actions .share-trigger-btn {
+  width: 100%;
   height: 44px;
   min-height: 44px;
-  padding: 0 18px;
+  padding: 0 16px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -224,13 +228,14 @@
 }
 
 .hero-actions .share-btn-wrapper {
-  display: inline-flex;
+  display: flex;
+  width: 100%;
   position: relative;
 }
 
 .hero-actions .share-popup--hero {
-  left: 0;
-  right: auto;
+  left: auto;
+  right: 0;
   max-width: calc(100vw - 32px);
 }
 
@@ -437,7 +442,8 @@
   }
 
   .hero-actions {
-    justify-content: center;
+    margin-left: auto;
+    margin-right: auto;
   }
 
   .hero-social-links {
@@ -455,28 +461,25 @@
   }
 
   .hero-actions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
-  }
-
-  .hero-btn-primary {
-    grid-column: 1 / -1;
+    max-width: 100%;
   }
 
   .hero-cta-btn,
   .hero-actions .share-trigger-btn {
-    width: 100%;
-    padding: 0 12px;
+    padding: 0 10px;
     font-size: 13px;
-  }
-
-  .hero-actions .share-btn-wrapper {
-    width: 100%;
+    gap: 6px;
   }
 
   .hero-scroll-hint {
     display: none;
+  }
+}
+
+@media (max-width: 350px) {
+  .hero-actions {
+    grid-template-columns: 1fr;
   }
 }
 

@@ -92,6 +92,7 @@ async function loadHandlers() {
     { default: contact },
     { default: aiChat },
     { default: githubActivity },
+    { default: sayHi },
   ] = await Promise.all([
     import('./api/track.ts'),
     import('./api/heartbeat.ts'),
@@ -104,6 +105,7 @@ async function loadHandlers() {
     import('./api/contact.ts'),
     import('./api/ai/chat.ts'),
     import('./api/github/activity.ts'),
+    import('./api/say-hi.ts'),
   ]);
 
   return {
@@ -118,6 +120,7 @@ async function loadHandlers() {
     contact,
     aiChat,
     githubActivity,
+    sayHi,
   };
 }
 
