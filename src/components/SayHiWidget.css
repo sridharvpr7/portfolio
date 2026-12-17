@@ -177,3 +177,43 @@
     bottom: 1rem;
   }
 }
+
+.sayhi-fab:focus-visible,
+.sayhi-close:focus-visible,
+.sayhi-btn:focus-visible {
+  outline: 2px solid var(--accent-blue, #38bdf8);
+  outline-offset: 2px;
+}
+
+[data-theme="light"] .sayhi-fab,
+[data-theme="light"] .sayhi-card {
+  background: rgba(255, 255, 255, 0.96);
+  color: #0f172a;
+  border-color: rgba(14, 165, 233, 0.35);
+}
+
+[data-theme="light"] .sayhi-input {
+  background: #f8fafc;
+  color: #0f172a;
+  border-color: rgba(15, 23, 42, 0.2);
+}
+
+[data-theme="light"] .sayhi-privacy-note,
+[data-theme="light"] .sayhi-btn-ghost {
+  color: #475569;
+}
+
+[data-theme="light"] .sayhi-btn-secondary {
+  background: rgba(15, 23, 42, 0.08);
+  color: #0f172a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sayhi-fab,
+  .sayhi-btn {
+    transition: none;
+  }
+  .sayhi-fab:hover {
+    transform: none;
+  }
+}

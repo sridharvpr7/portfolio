@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { X, CheckCircle, Trash2 } from 'lucide-react';
 import {
   fetchSayHiStatus,
@@ -31,6 +31,19 @@ export const SayHiWidget: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
   const [confirmation, setConfirmation] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+  const fabRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsOpen(false);
+        setTimeout(() => fabRef.current?.focus(), 20);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen]);
 
   useEffect(() => {
     let cancelled = false;
@@ -213,6 +226,7 @@ export const SayHiWidget: React.FC = () => {
       )}
 
       <button
+        ref={fabRef}
         type="button"
         className="sayhi-fab"
         onClick={() => setIsOpen((prev) => !prev)}

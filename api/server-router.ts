@@ -71,29 +71,88 @@ export function isSpaRoute(urlPath: string): boolean {
 
 // ── JSON body parser ──────────────────────────────────────────────────────────
 
+export const MAX_JSON_BODY_BYTES = 64 * 1024; // 64 KB strict JSON body limit
+
+export class PayloadTooLargeError extends Error {
+  readonly status = 413;
+  constructor(message = 'Payload too large') {
+    super(message);
+    this.name = 'PayloadTooLargeError';
+  }
+}
+
+export class MalformedJsonError extends Error {
+  readonly status = 400;
+  constructor(message = 'Invalid JSON payload') {
+    super(message);
+    this.name = 'MalformedJsonError';
+  }
+}
+
 /**
- * Reads the request body and parses it as JSON.
- * Returns an empty object if the content-type is not application/json,
- * if the body is empty, or if the JSON is malformed.
- * Never throws.
+ * Reads the request body up to `maxBytes` and parses it as JSON.
+ * Rejects with `PayloadTooLargeError` (HTTP 413) if the body exceeds `maxBytes`.
+ * Rejects with `MalformedJsonError` (HTTP 400) if the JSON is malformed.
+ * Returns an empty object if the content-type is not application/json or the body is empty.
  */
-export function parseJsonBody(req: IncomingMessage): Promise<Record<string, unknown>> {
-  return new Promise((resolve) => {
-    const ct = (req.headers['content-type'] || '').split(';')[0].trim();
+export function parseJsonBody(
+  req: IncomingMessage,
+  maxBytes: number = MAX_JSON_BODY_BYTES
+): Promise<Record<string, unknown>> {
+  return new Promise((resolve, reject) => {
+    const ct = (req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
     if (ct !== 'application/json') {
       resolve({});
       return;
     }
-    let data = '';
-    req.on('data', (chunk: Buffer | string) => { data += chunk.toString(); });
+
+    const contentLengthHeader = req.headers['content-length'];
+    if (contentLengthHeader) {
+      const contentLength = Number(contentLengthHeader);
+      if (Number.isFinite(contentLength) && contentLength > maxBytes) {
+        reject(new PayloadTooLargeError(`Request body exceeds ${maxBytes} byte limit`));
+        if (typeof req.destroy === 'function') req.destroy();
+        return;
+      }
+    }
+
+    const chunks: Buffer[] = [];
+    let totalBytes = 0;
+    let settled = false;
+
+    req.on('data', (chunk: Buffer | string) => {
+      if (settled) return;
+      const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk, 'utf8');
+      totalBytes += buf.length;
+      if (totalBytes > maxBytes) {
+        settled = true;
+        reject(new PayloadTooLargeError(`Request body exceeds ${maxBytes} byte limit`));
+        if (typeof req.destroy === 'function') req.destroy();
+        return;
+      }
+      chunks.push(buf);
+    });
+
     req.on('end', () => {
-      try {
-        resolve(JSON.parse(data) as Record<string, unknown>);
-      } catch {
+      if (settled) return;
+      settled = true;
+      const raw = Buffer.concat(chunks).toString('utf8');
+      if (!raw.trim()) {
         resolve({});
+        return;
+      }
+      try {
+        resolve(JSON.parse(raw) as Record<string, unknown>);
+      } catch {
+        reject(new MalformedJsonError('Invalid JSON payload'));
       }
     });
-    req.on('error', () => resolve({}));
+
+    req.on('error', () => {
+      if (settled) return;
+      settled = true;
+      resolve({});
+    });
   });
 }
 
@@ -120,6 +179,9 @@ export async function dispatchApi(
   const apiRes = adaptResponse(res);
 
   apiRes.setHeader('Cache-Control', 'no-store');
+  apiRes.setHeader('X-Content-Type-Options', 'nosniff');
+  apiRes.setHeader('X-Frame-Options', 'DENY');
+  apiRes.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
 
   // CORS allowed origins configuration
   const allowedOrigins = new Set([
@@ -147,13 +209,14 @@ export async function dispatchApi(
     const hasDbUrl = Boolean(process.env.DATABASE_URL);
     const hasTgToken = Boolean(process.env.TELEGRAM_BOT_TOKEN);
     const hasTgChat = Boolean(process.env.TELEGRAM_CHAT_ID);
-    let dbStatus: { ok: boolean; error?: string } | undefined;
+    let dbStatus: { ok: boolean } | undefined;
     if (hasDbUrl && apiReq.query?.checkDb === '1') {
       try {
         const { checkDbConnection } = await import('./db/client.js');
-        dbStatus = await checkDbConnection();
-      } catch (err) {
-        dbStatus = { ok: false, error: err instanceof Error ? err.message : String(err) };
+        const check = await checkDbConnection();
+        dbStatus = { ok: check.ok };
+      } catch {
+        dbStatus = { ok: false };
       }
     }
 

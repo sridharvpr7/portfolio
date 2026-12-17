@@ -22,6 +22,8 @@ import { fileURLToPath } from 'node:url';
 import {
   dispatchApi,
   parseJsonBody,
+  PayloadTooLargeError,
+  MalformedJsonError,
   getCacheHeader,
   isSpaRoute,
 } from './api/server-router.ts';
@@ -129,17 +131,32 @@ async function router(req, res, handlers) {
   const url  = new URL(req.url, 'http://localhost');
   const path = url.pathname;
 
-  // Security header on every response
+  // Security headers on every response
   res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
 
   // ── API routes ────────────────────────────────────────────────────────────
   if (path.startsWith('/api/')) {
-    // Parse JSON body (Vercel does this automatically; we replicate it here)
-    req.body = await parseJsonBody(req);
-
     try {
+      // Parse JSON body with strict size limit
+      req.body = await parseJsonBody(req);
       await dispatchApi(req, res, handlers);
     } catch (err) {
+      if (err instanceof PayloadTooLargeError || (err && err.status === 413)) {
+        if (!res.headersSent) {
+          res.writeHead(413, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'Payload too large' }));
+        }
+        return;
+      }
+      if (err instanceof MalformedJsonError || (err && err.status === 400)) {
+        if (!res.headersSent) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'Invalid JSON payload' }));
+        }
+        return;
+      }
       console.error(`[server] Unhandled error in ${path}:`, err);
       if (!res.headersSent) {
         res.writeHead(500, { 'Content-Type': 'application/json' });

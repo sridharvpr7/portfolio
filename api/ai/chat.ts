@@ -4,7 +4,7 @@
 // Securely answers queries based strictly on verified portfolio facts.
 
 import type { ApiRequest, ApiResponse } from '../lib/response.js';
-import { rateLimit, maybePruneStore } from '../lib/ratelimit.js';
+import { rateLimit, maybePruneStore, getClientIp } from '../lib/ratelimit.js';
 
 interface ChatMessage {
   role: 'user' | 'assistant';
@@ -279,8 +279,8 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
 
   maybePruneStore();
 
-  // Rate limiting: 20 requests per minute per IP
-  const ip = String(req.headers['x-forwarded-for'] || 'unknown').split(',')[0].trim();
+  // Rate limiting: 20 requests per minute per trusted IP
+  const ip = getClientIp(req);
   const rl = rateLimit(`ai:${ip}`, 20, 60_000);
   if (!rl.allowed) {
     return res.status(429).json({
@@ -289,8 +289,26 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   }
 
   const body = (req.body || {}) as ChatRequestBody;
-  const rawMessage = String(body.message || '').trim();
-  const history = Array.isArray(body.history) ? body.history : [];
+  if (body.message !== undefined && typeof body.message !== 'string') {
+    return res.status(400).json({ error: 'Invalid message format.' });
+  }
+  const rawMessage = typeof body.message === 'string' ? body.message.trim() : '';
+
+  const rawHistory = Array.isArray(body.history) ? body.history : [];
+  const history: ChatMessage[] = rawHistory
+    .filter(
+      (h): h is ChatMessage =>
+        Boolean(h) &&
+        typeof h === 'object' &&
+        (h.role === 'user' || h.role === 'assistant') &&
+        typeof h.content === 'string' &&
+        h.content.trim().length > 0
+    )
+    .slice(-6)
+    .map((h) => ({
+      role: h.role,
+      content: h.content.trim().slice(0, 500),
+    }));
 
   if (!rawMessage) {
     return res.status(400).json({ error: 'Message cannot be empty.' });

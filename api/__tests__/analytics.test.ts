@@ -41,6 +41,7 @@ describe('1. Google Token Verification (Valid & Forged)', () => {
         getPayload: () => ({
           sub: '10987654321',
           email: 'visitor@example.com',
+          email_verified: true,
           name: 'Verified Visitor',
         }),
       }),
@@ -632,7 +633,7 @@ describe('23. Telegram Bot Command Router & Webhook Handling', () => {
   it('POST /api/telegram/webhook handles incoming update and sends reply', async () => {
     process.env.TELEGRAM_BOT_TOKEN = 'mock-bot-token';
     process.env.TELEGRAM_CHAT_ID = '123456789';
-    delete process.env.TELEGRAM_WEBHOOK_SECRET;
+    process.env.TELEGRAM_WEBHOOK_SECRET = 'test-webhook-secret';
 
     const { default: webhookHandler } = await import('../telegram/webhook');
     const origFetch = global.fetch;
@@ -655,7 +656,10 @@ describe('23. Telegram Bot Command Router & Webhook Handling', () => {
 
     const req: any = {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: {
+        'content-type': 'application/json',
+        'x-telegram-bot-api-secret-token': 'test-webhook-secret',
+      },
       body: {
         update_id: 99999,
         message: {
@@ -678,6 +682,7 @@ describe('23. Telegram Bot Command Router & Webhook Handling', () => {
       expect(sentText).toContain('Portfolio Bot Commands');
     } finally {
       global.fetch = origFetch;
+      delete process.env.TELEGRAM_WEBHOOK_SECRET;
     }
   });
 });

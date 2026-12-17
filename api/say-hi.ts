@@ -6,23 +6,24 @@
 import type { ApiRequest, ApiResponse } from './lib/response.js';
 import { getDb } from './db/client.js';
 import { getAuthenticatedVisitor } from './lib/session.js';
-import { rateLimit, maybePruneStore } from './lib/ratelimit.js';
+import { rateLimit, maybePruneStore, getClientIp } from './lib/ratelimit.js';
 import { getSiteSettings, ensureSayHiSchema } from './lib/settings.js';
 import { isTelegramEnabled } from './lib/config.js';
 import { sendTelegram, esc } from './lib/telegram.js';
 
 const VISITOR_ID_REGEX = /^[a-zA-Z0-9_-]{8,64}$/;
 
-function extractRequestIp(req: ApiRequest): string {
-  const xff = req.headers['x-forwarded-for'];
-  const raw = Array.isArray(xff) ? xff[0] : xff;
-  return String(raw || req.socket?.remoteAddress || 'unknown').split(',')[0]?.trim() || 'unknown';
+function hasControlChars(str: string): boolean {
+  for (let i = 0; i < str.length; i++) {
+    const code = str.charCodeAt(i);
+    if (code < 0x20 || code === 0x7f) return true;
+  }
+  return false;
 }
 
 export function sanitizeVisitorName(raw: unknown): string | null {
   if (typeof raw !== 'string') return null;
-  // Reject control characters or newlines
-  if (/[\r\n\t\x00-\x1f\x7f]/.test(raw)) return null;
+  if (hasControlChars(raw)) return null;
   // Strip HTML angle brackets and collapse whitespace
   const cleaned = raw.replace(/[<>]/g, '').replace(/\s+/g, ' ').trim();
   if (cleaned.length < 1 || cleaned.length > 50) return null;
@@ -43,7 +44,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   }
 
   if (req.method === 'DELETE') {
-    const ip = extractRequestIp(req);
+    const ip = getClientIp(req);
     const rl = rateLimit(`sayhi:del:${ip}`, 10, 60_000);
     if (!rl.allowed) {
       return res.status(429).json({ error: 'Too many requests' });
@@ -82,7 +83,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const ip = extractRequestIp(req);
+  const ip = getClientIp(req);
   const rl = rateLimit(`sayhi:${ip}`, 5, 60_000);
   if (!rl.allowed) {
     return res.status(429).json({ error: 'Too many requests. Please wait a moment.' });
