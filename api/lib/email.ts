@@ -21,6 +21,20 @@ export interface EmailSendResult {
   id?: string;
 }
 
+export function validateRecipientEmail(to: unknown): string | null {
+  if (typeof to !== 'string') return null;
+  const trimmed = to.trim();
+  if (
+    !trimmed ||
+    trimmed.length > 200 ||
+    /[\r\n]/.test(trimmed) ||
+    !/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(trimmed)
+  ) {
+    return null;
+  }
+  return trimmed;
+}
+
 export async function sendContactAutoReply(data: ContactAutoReplyData): Promise<EmailSendResult> {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM_ADDRESS;
@@ -34,8 +48,22 @@ export async function sendContactAutoReply(data: ContactAutoReplyData): Promise<
     return { ok: false, error: reason };
   }
 
-  const safeName = escapeHtml(data.name || 'there');
-  const safeSubject = escapeHtml(data.subject || 'Portfolio Inquiry');
+  const recipient = validateRecipientEmail(data.to);
+  if (!recipient) {
+    return { ok: false, error: 'Invalid recipient email address' };
+  }
+
+  const normalizedName = String(data.name || 'there')
+    .replace(/[\r\n]+/g, ' ')
+    .trim()
+    .slice(0, 80);
+  const normalizedSubject = String(data.subject || 'Portfolio Inquiry')
+    .replace(/[\r\n]+/g, ' ')
+    .trim()
+    .slice(0, 120);
+
+  const safeName = escapeHtml(normalizedName || 'there');
+  const safeSubject = escapeHtml(normalizedSubject || 'Portfolio Inquiry');
 
   const html = `<!DOCTYPE html>
 <html lang="en">
@@ -74,12 +102,12 @@ export async function sendContactAutoReply(data: ContactAutoReplyData): Promise<
 </body>
 </html>`;
 
-  const text = `Hi ${data.name || 'there'},
+  const text = `Hi ${normalizedName || 'there'},
 
 Thank you for reaching out through my portfolio website.
 
 I have received your message regarding:
-"${data.subject || 'Portfolio Inquiry'}"
+"${normalizedSubject || 'Portfolio Inquiry'}"
 
 I will review your message and get back to you as soon as possible.
 
@@ -97,7 +125,7 @@ Portfolio: https://sridhar-vpr-portfolio.onrender.com`;
       },
       body: JSON.stringify({
         from,
-        to: [data.to],
+        to: [recipient],
         reply_to: replyTo,
         subject: 'Thank you for reaching out – Sridhar',
         html,
@@ -124,6 +152,12 @@ export async function sendWelcomeEmail(data: WelcomeEmailData): Promise<boolean>
   if (!apiKey || !from) {
     if (!apiKey) console.warn('[email] RESEND_API_KEY not set; email disabled');
     if (!from) console.warn('[email] EMAIL_FROM_ADDRESS not configured; email disabled until verified sender domain is set');
+    return false;
+  }
+
+  const recipient = validateRecipientEmail(data.to);
+  if (!recipient) {
+    console.warn('[email] Welcome email skipped: invalid recipient email address');
     return false;
   }
 
@@ -179,7 +213,7 @@ To opt out or request data deletion, email the address in the portfolio's Contac
       },
       body: JSON.stringify({
         from,
-        to: [data.to],
+        to: [recipient],
         subject: data.subject,
         html,
         text,

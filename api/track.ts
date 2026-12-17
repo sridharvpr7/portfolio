@@ -5,13 +5,14 @@
 import { v4 as uuidv4 } from 'uuid';
 import type { ApiRequest, ApiResponse } from './lib/response.js';
 import { getDb } from './db/client.js';
-import { getAuthenticatedVisitor } from './lib/session.js';
-import { rateLimit, maybePruneStore } from './lib/ratelimit.js';
+import { getAuthenticatedVisitor, setTrackingCookie } from './lib/session.js';
+import { rateLimit, maybePruneStore, getClientIp } from './lib/ratelimit.js';
 import { notifyVisitor } from './lib/telegram.js';
 import { isAnalyticsEnabled, isTelegramEnabled, getConfig } from './lib/config.js';
 import { getSiteSettings } from './lib/settings.js';
 
 const VISITOR_ID_REGEX = /^[a-zA-Z0-9_-]{8,64}$/;
+const SESSION_TOKEN_REGEX = /^[a-zA-Z0-9_-]{8,128}$/;
 
 const BOT_PATTERNS = /bot|crawler|spider|headless|preview|lighthouse|pagespeed/i;
 
@@ -45,7 +46,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     return res.status(200).json({ ok: true, disabled: true });
   }
 
-  const ip = String(req.headers['x-forwarded-for'] || 'unknown').split(',')[0].trim();
+  const ip = getClientIp(req);
   const rl = rateLimit(`track:${ip}`, 5, 60_000);
   if (!rl.allowed) {
     return res.status(429).json({ error: 'Too many requests' });
@@ -58,6 +59,11 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     referrer?: string;
   };
 
+  if (body.sessionToken !== undefined) {
+    if (typeof body.sessionToken !== 'string' || !SESSION_TOKEN_REGEX.test(body.sessionToken)) {
+      return res.status(400).json({ error: 'Invalid sessionToken' });
+    }
+  }
   const sessionToken = body.sessionToken || uuidv4();
   const visitorId =
     typeof body.visitorId === 'string' && VISITOR_ID_REGEX.test(body.visitorId.trim())
@@ -168,7 +174,12 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       }
     }
 
-    return res.status(200).json({ ok: true, sessionToken });
+    const trackingProof = setTrackingCookie(res, sessionToken);
+    return res.status(200).json({
+      ok: true,
+      sessionToken,
+      ...(trackingProof ? { trackingProof } : {}),
+    });
   } catch (err) {
     console.error('[track] Database operation failed:', err instanceof Error ? (err.stack || err.message) : err);
     // Never expose raw DB error messages to client

@@ -20,6 +20,7 @@ const DISABLED_STATS: StatsPayload = {
 
 const SESSION_KEY = 'pf_sid';
 const TRACKED_KEY = 'pf_tracked';
+const TRACK_PROOF_KEY = 'pf_tproof';
 const VISITOR_ID_KEY = 'pf_vid';
 
 // Generate or retrieve an opaque random Visitor ID (no browser fingerprinting)
@@ -69,13 +70,24 @@ export async function trackVisit(): Promise<void> {
       : '';
 
   try {
-    await fetch('/api/track', {
+    const res = await fetch('/api/track', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ sessionToken, visitorId, pagePath, referrer }),
+      credentials: 'include',
       // Don't wait more than 5s
       signal: AbortSignal.timeout(5000),
     });
+    if (res.ok) {
+      const data = await res.json().catch(() => ({})) as { trackingProof?: string };
+      if (data.trackingProof) {
+        try {
+          sessionStorage.setItem(TRACK_PROOF_KEY, data.trackingProof);
+        } catch {
+          // ignore storage error
+        }
+      }
+    }
   } catch {
     // Silently fail — analytics unavailable
   }
@@ -84,11 +96,21 @@ export async function trackVisit(): Promise<void> {
 // Send a heartbeat (keep session alive in active_sessions)
 export async function sendHeartbeat(): Promise<void> {
   const sessionToken = getSessionToken();
+  let trackingProof = '';
+  try {
+    trackingProof = sessionStorage.getItem(TRACK_PROOF_KEY) || '';
+  } catch {
+    // ignore
+  }
   try {
     await fetch('/api/heartbeat', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(trackingProof ? { 'x-tracking-proof': trackingProof } : {}),
+      },
       body: JSON.stringify({ sessionToken }),
+      credentials: 'include',
       signal: AbortSignal.timeout(3000),
     });
   } catch {
