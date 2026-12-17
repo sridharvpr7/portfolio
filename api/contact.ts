@@ -165,8 +165,10 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
           email_sent       BOOLEAN NOT NULL DEFAULT FALSE,
           email_error      TEXT,
           created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
-        );
-        CREATE INDEX IF NOT EXISTS idx_contact_submissions_key ON contact_submissions(idempotency_key);
+        )
+      `;
+      await sql`
+        CREATE INDEX IF NOT EXISTS idx_contact_submissions_key ON contact_submissions(idempotency_key)
       `;
 
       const existingRows = await sql`
