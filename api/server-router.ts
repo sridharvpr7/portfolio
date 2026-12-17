@@ -30,6 +30,7 @@ export interface ApiHandlers {
   contact?: ApiHandler;
   aiChat?: ApiHandler;
   githubActivity?: ApiHandler;
+  sayHi?: ApiHandler;
 }
 
 // ── Cache header logic ────────────────────────────────────────────────────────
@@ -178,6 +179,7 @@ export async function dispatchApi(
   if (path === '/api/contact')          { if (handlers?.contact) await handlers.contact(apiReq, apiRes); return true; }
   if (path === '/api/ai/chat')          { if (handlers?.aiChat) await handlers.aiChat(apiReq, apiRes); return true; }
   if (path === '/api/github/activity')  { if (handlers?.githubActivity) await handlers.githubActivity(apiReq, apiRes); return true; }
+  if (path === '/api/say-hi')           { if (handlers?.sayHi) await handlers.sayHi(apiReq, apiRes); return true; }
   if (path === '/api/telegram/webhook' || path === '/api/telegram/webhook/') {
     if (handlers?.telegramWebhook) await handlers.telegramWebhook(apiReq, apiRes);
     return true;

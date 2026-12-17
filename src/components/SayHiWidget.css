@@ -1,0 +1,179 @@
+.sayhi-root {
+  position: fixed;
+  left: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.sayhi-fab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem 1rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(15, 23, 42, 0.88);
+  backdrop-filter: blur(12px);
+  color: var(--text-primary, #f8fafc);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sayhi-fab:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-blue, #38bdf8);
+  box-shadow: 0 10px 28px rgba(56, 189, 248, 0.2);
+}
+
+.sayhi-card {
+  width: min(340px, calc(100vw - 2rem));
+  padding: 1.1rem;
+  border-radius: var(--radius-md, 14px);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  background: rgba(10, 14, 23, 0.96);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  color: var(--text-primary, #f8fafc);
+}
+
+.sayhi-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.65rem;
+}
+
+.sayhi-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.sayhi-close {
+  background: transparent;
+  border: none;
+  color: var(--text-muted, #94a3b8);
+  cursor: pointer;
+  padding: 0.25rem;
+  border-radius: 6px;
+}
+
+.sayhi-close:hover {
+  color: var(--text-primary, #f8fafc);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.sayhi-privacy-note {
+  margin: 0 0 0.75rem;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--text-muted, #94a3b8);
+}
+
+.sayhi-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.sayhi-label {
+  font-size: 0.78rem;
+  font-weight: 500;
+  margin-bottom: 0.35rem;
+  color: var(--text-secondary, #cbd5e1);
+}
+
+.sayhi-input {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius-sm, 8px);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(15, 23, 42, 0.75);
+  color: var(--text-primary, #f8fafc);
+  font-size: 0.88rem;
+  margin-bottom: 0.75rem;
+  box-sizing: border-box;
+}
+
+.sayhi-input:focus {
+  outline: none;
+  border-color: var(--accent-blue, #38bdf8);
+}
+
+.sayhi-error {
+  margin: 0 0 0.65rem;
+  font-size: 0.78rem;
+  color: #fca5a5;
+}
+
+.sayhi-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.sayhi-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.8rem;
+  border-radius: var(--radius-sm, 8px);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: opacity 0.15s ease, background 0.15s ease;
+}
+
+.sayhi-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.sayhi-btn-primary {
+  background: var(--accent-blue, #38bdf8);
+  color: #080a0f;
+  font-weight: 600;
+}
+
+.sayhi-btn-secondary {
+  background: rgba(148, 163, 184, 0.14);
+  color: var(--text-primary, #f8fafc);
+  border-color: rgba(148, 163, 184, 0.25);
+}
+
+.sayhi-btn-ghost {
+  background: transparent;
+  color: var(--text-muted, #94a3b8);
+}
+
+.sayhi-btn-ghost:hover {
+  color: var(--text-primary, #f8fafc);
+}
+
+.sayhi-confirmed-msg {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-sm, 8px);
+  background: rgba(34, 197, 94, 0.12);
+  border: 1px solid rgba(34, 197, 94, 0.25);
+  color: #86efac;
+  font-size: 0.85rem;
+  margin-bottom: 0.65rem;
+}
+
+@media (max-width: 640px) {
+  .sayhi-root {
+    left: 1rem;
+    bottom: 1rem;
+  }
+}

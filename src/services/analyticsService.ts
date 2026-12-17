@@ -20,6 +20,21 @@ const DISABLED_STATS: StatsPayload = {
 
 const SESSION_KEY = 'pf_sid';
 const TRACKED_KEY = 'pf_tracked';
+const VISITOR_ID_KEY = 'pf_vid';
+
+// Generate or retrieve an opaque random Visitor ID (no browser fingerprinting)
+export function getVisitorId(): string {
+  try {
+    let vid = localStorage.getItem(VISITOR_ID_KEY);
+    if (!vid || !/^[a-zA-Z0-9_-]{8,64}$/.test(vid)) {
+      vid = crypto.randomUUID();
+      localStorage.setItem(VISITOR_ID_KEY, vid);
+    }
+    return vid;
+  } catch {
+    return getSessionToken();
+  }
+}
 
 // Generate or retrieve an opaque first-party session token
 function getSessionToken(): string {
@@ -46,6 +61,7 @@ export async function trackVisit(): Promise<void> {
   }
 
   const sessionToken = getSessionToken();
+  const visitorId = getVisitorId();
   const pagePath = window.location.pathname;
   const referrer =
     document.referrer && new URL(document.referrer).hostname !== window.location.hostname
@@ -56,7 +72,7 @@ export async function trackVisit(): Promise<void> {
     await fetch('/api/track', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ sessionToken, pagePath, referrer }),
+      body: JSON.stringify({ sessionToken, visitorId, pagePath, referrer }),
       // Don't wait more than 5s
       signal: AbortSignal.timeout(5000),
     });
@@ -166,5 +182,65 @@ export async function deleteAccount(): Promise<{ ok: boolean; message?: string }
     return { ok: Boolean(data.ok), message: data.message };
   } catch {
     return { ok: false, message: 'Network error' };
+  }
+}
+
+export async function fetchSayHiStatus(): Promise<{ enabled: boolean; anonymousTrackingEnabled: boolean }> {
+  try {
+    const res = await fetch('/api/say-hi', { signal: AbortSignal.timeout(4000) });
+    if (!res.ok) return { enabled: false, anonymousTrackingEnabled: true };
+    const data = await res.json() as { enabled?: boolean; anonymousTrackingEnabled?: boolean };
+    return {
+      enabled: Boolean(data.enabled),
+      anonymousTrackingEnabled: data.anonymousTrackingEnabled !== false,
+    };
+  } catch {
+    return { enabled: false, anonymousTrackingEnabled: true };
+  }
+}
+
+export async function submitSayHiName(name: string): Promise<{
+  ok: boolean;
+  duplicate?: boolean;
+  message?: string;
+  error?: string;
+}> {
+  try {
+    const visitorId = getVisitorId();
+    const res = await fetch('/api/say-hi', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ visitorId, name }),
+      credentials: 'include',
+      signal: AbortSignal.timeout(6000),
+    });
+    const data = await res.json().catch(() => ({})) as {
+      ok?: boolean;
+      duplicate?: boolean;
+      message?: string;
+      error?: string;
+    };
+    if (!res.ok || !data.ok) {
+      return { ok: false, error: data.error || 'Could not submit name' };
+    }
+    return { ok: true, duplicate: data.duplicate, message: data.message };
+  } catch {
+    return { ok: false, error: 'Network error' };
+  }
+}
+
+export async function deleteSayHiName(): Promise<{ ok: boolean }> {
+  try {
+    const visitorId = getVisitorId();
+    const res = await fetch('/api/say-hi', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ visitorId }),
+      signal: AbortSignal.timeout(5000),
+    });
+    const data = await res.json().catch(() => ({})) as { ok?: boolean };
+    return { ok: Boolean(res.ok && data.ok) };
+  } catch {
+    return { ok: false };
   }
 }
