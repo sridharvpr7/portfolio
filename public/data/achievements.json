@@ -1,10 +1,31 @@
 {
   "achievements": [
     {
-      "title": "Completed VLSI Digital Design Certification",
+      "id": "ach-codec-vlsi",
+      "title": "Completed AICTE & ICAC Approved Digital Electronics & VLSI Internship",
+      "issuer": "Codec Technologies Pvt. Ltd.",
+      "date": "2026-08",
+      "description": "Successfully completed a 1-month internship in Digital Electronics & VLSI (July 22 – August 20, 2026).",
+      "evidence": "/assets/certificates/codecdlcintern.jpg",
+      "visible": true
+    },
+    {
+      "id": "ach-codealpha-offer",
+      "title": "Selected for Frontend Development Internship",
+      "issuer": "CodeAlpha",
+      "date": "2026-06",
+      "description": "Received an internship offer for Frontend Development (scheduled July 1 – July 30, 2026).",
+      "evidence": "/assets/certificates/codealpha-frontend-internship-offer.pdf",
+      "visible": true
+    },
+    {
+      "id": "ach-infosys-vlsi",
+      "title": "Completed VLSI Digital Design — Chip Design and Verilog Programming",
       "issuer": "Infosys Springboard",
-      "date": "2026",
-      "description": "Completed training in chip design and Verilog programming."
+      "date": "2026-08",
+      "description": "Completed foundational training in VLSI chip design flow and Verilog HDL programming.",
+      "evidence": "/assets/certificates/vlsi.png",
+      "visible": true
     }
   ]
 }

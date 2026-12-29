@@ -1,11 +1,11 @@
 {
-  "title": "Beyond the Circuit — Sridhar | ECE & Full-Stack Developer",
-  "description": "Electronics & Communication Engineering student building digital hardware and modern web experiences.",
-  "keywords": ["ECE", "electronics engineering", "full-stack developer", "Embedded C", "VS code", "web development", "portfolio"],
+  "title": "Beyond the Circuit — Sridhar VPR | ECE Student & Full-Stack Developer",
+  "description": "B.E. Electronics and Communication Engineering student building full-stack web applications and exploring VLSI and digital design.",
+  "keywords": ["ECE", "VLSI", "Verilog", "Digital Electronics", "React", "TypeScript", "Node.js", "PostgreSQL", "Supabase", "Full-Stack Developer", "portfolio"],
   "author": "Sridhar VPR",
-  "ogTitle": "SRIDHAR VPR | ECE Student & Web Developer",
-  "ogDescription": "Electronics & Communication Engineering student building digital hardware and modern web experiences.",
+  "ogTitle": "Beyond the Circuit — Sridhar VPR | ECE Student & Developer",
+  "ogDescription": "B.E. Electronics and Communication Engineering student building full-stack web applications and exploring VLSI and digital design.",
   "ogImage": "/assets/profile/og-image.png",
   "twitterCard": "summary_large_image",
-  "canonicalUrl": "https://sridhar-vpr-portfolio.onrender.com"
+  "canonicalUrl": "https://sridhar-vpr-portfolio.onrender.com/"
 }

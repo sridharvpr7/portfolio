@@ -1,8 +1,48 @@
 {
   "groups": [
     {
-      "id": "web-frontend",
-      "label": "Web & Frontend",
+      "id": "programming",
+      "label": "Programming Languages",
+      "domain": "both",
+      "icon": "code",
+      "skills": [
+        {
+          "id": "c",
+          "name": "C",
+          "level": "beginner",
+          "description": "Core programming, pointers, and embedded fundamentals"
+        },
+        {
+          "id": "cpp",
+          "name": "C++",
+          "level": "beginner",
+          "description": "Object-oriented programming and problem solving"
+        },
+        {
+          "id": "python",
+          "name": "Python",
+          "level": "beginner",
+          "description": "Scripting, automation, and engineering utilities"
+        },
+        {
+          "id": "js",
+          "name": "JavaScript",
+          "level": "comfortable",
+          "description": "ES2022+, DOM manipulation, async/await",
+          "relatedProjectIds": ["convet-pulse", "portfolio-manager", "elders-veil"]
+        },
+        {
+          "id": "typescript",
+          "name": "TypeScript",
+          "level": "beginner",
+          "description": "Type safety, interfaces, and full-stack apps",
+          "relatedProjectIds": ["beyond-the-circuit", "expensa", "playgrid"]
+        }
+      ]
+    },
+    {
+      "id": "frontend",
+      "label": "Frontend Development",
       "domain": "software",
       "icon": "monitor",
       "skills": [
@@ -10,44 +50,39 @@
           "id": "html",
           "name": "HTML5",
           "level": "comfortable",
-          "icon": "html5",
           "description": "Semantic markup, forms, accessibility"
         },
         {
           "id": "css",
           "name": "CSS3",
           "level": "comfortable",
-          "icon": "css3",
-          "description": "Layouts, animations, responsive design"
-        },
-        {
-          "id": "js",
-          "name": "JavaScript",
-          "level": "comfortable",
-          "icon": "javascript",
-          "description": "ES2022+, DOM, async/await"
+          "description": "Responsive layouts, CSS variables, animations"
         },
         {
           "id": "react",
           "name": "React",
           "level": "beginner",
-          "icon": "react",
-          "description": "Components, hooks, state management",
-          "relatedProjectIds": ["portfolio-site", "elders-veil"]
+          "description": "Components, hooks, and state management",
+          "relatedProjectIds": ["beyond-the-circuit", "expensa", "playgrid", "convet-pulse"]
         },
         {
-          "id": "typescript",
-          "name": "TypeScript",
+          "id": "vite",
+          "name": "Vite",
           "level": "beginner",
-          "icon": "typescript",
-          "description": "Type safety, interfaces, generics",
-          "relatedProjectIds": ["portfolio-site"]
+          "description": "Fast bundling, code splitting, and dev tooling",
+          "relatedProjectIds": ["beyond-the-circuit", "expensa", "playgrid", "convet-pulse"]
+        },
+        {
+          "id": "responsive-design",
+          "name": "Responsive Web Design",
+          "level": "comfortable",
+          "description": "Mobile-first UI and cross-viewport accessibility"
         }
       ]
     },
     {
       "id": "backend",
-      "label": "Backend & Databases",
+      "label": "Backend Development",
       "domain": "software",
       "icon": "server",
       "skills": [
@@ -55,37 +90,90 @@
           "id": "nodejs",
           "name": "Node.js",
           "level": "beginner",
-          "icon": "nodejs",
-          "description": "HTTP servers, REST APIs",
-          "relatedProjectIds": ["elders-veil"]
+          "description": "HTTP servers, APIs, and runtime tooling",
+          "relatedProjectIds": ["elders-veil", "portfolio-manager", "beyond-the-circuit"]
         },
         {
-          "id": "postgresql",
-          "name": "PostgreSQL",
+          "id": "express",
+          "name": "Express.js",
           "level": "beginner",
-          "icon": "postgresql",
-          "description": "SQL queries, schema design",
-          "relatedProjectIds": ["elders-veil"]
+          "description": "Routing, middleware, and REST backends",
+          "relatedProjectIds": ["elders-veil", "portfolio-manager"]
         },
         {
-          "id": "mongodb",
-          "name": "MongoDB",
+          "id": "rest-apis",
+          "name": "REST APIs",
           "level": "beginner",
-          "icon": "mongodb",
-          "description": "Document stores, aggregations"
+          "description": "JSON endpoints, validation, and error handling",
+          "relatedProjectIds": ["elders-veil", "portfolio-manager", "beyond-the-circuit"]
         },
         {
-          "id": "mysql",
-          "name": "MySQL",
+          "id": "authentication",
+          "name": "Authentication",
           "level": "beginner",
-          "icon": "mysql",
-          "description": "Relational database, SQL queries, tables and joins"
+          "description": "JWT sessions, Google OAuth, and email OTP flows",
+          "relatedProjectIds": ["elders-veil", "beyond-the-circuit", "playgrid"]
+        },
+        {
+          "id": "api-integration",
+          "name": "API Integration",
+          "level": "beginner",
+          "description": "Third-party REST services, webhooks, and email/bot APIs",
+          "relatedProjectIds": ["beyond-the-circuit"]
         }
       ]
     },
     {
-      "id": "ece-digital",
-      "label": "Electronics & Digital Systems",
+      "id": "database",
+      "label": "Database & Backend Services",
+      "domain": "software",
+      "icon": "database",
+      "skills": [
+        {
+          "id": "postgresql",
+          "name": "PostgreSQL",
+          "level": "beginner",
+          "description": "Relational schemas, Neon serverless, and SQL queries",
+          "relatedProjectIds": ["elders-veil", "beyond-the-circuit"]
+        },
+        {
+          "id": "supabase",
+          "name": "Supabase",
+          "level": "beginner",
+          "description": "PostgreSQL backend and authentication services",
+          "relatedProjectIds": ["expensa"]
+        },
+        {
+          "id": "sqlite",
+          "name": "SQLite",
+          "level": "beginner",
+          "description": "Embedded local relational storage with better-sqlite3",
+          "relatedProjectIds": ["portfolio-manager"]
+        },
+        {
+          "id": "firebase",
+          "name": "Firebase",
+          "level": "beginner",
+          "description": "Authentication and Realtime Database integration",
+          "relatedProjectIds": ["playgrid", "beyond-the-circuit"]
+        },
+        {
+          "id": "database-design",
+          "name": "Database Design",
+          "level": "beginner",
+          "description": "Tables, foreign keys, indexes, and idempotency"
+        },
+        {
+          "id": "sql",
+          "name": "SQL",
+          "level": "beginner",
+          "description": "Queries, joins, constraints, and safe migrations"
+        }
+      ]
+    },
+    {
+      "id": "ece-core",
+      "label": "Electronics & Core ECE",
       "domain": "hardware",
       "icon": "cpu",
       "skills": [
@@ -93,43 +181,77 @@
           "id": "digital-electronics",
           "name": "Digital Electronics",
           "level": "comfortable",
-          "icon": "chip",
           "description": "Combinational & sequential logic, gates, flip-flops"
         },
         {
-          "id": "analog-circuits",
-          "name": "Analog Circuits",
+          "id": "electronic-circuits",
+          "name": "Electronic Circuits",
           "level": "beginner",
-          "description": "Op-amps, filters, signal analysis"
+          "description": "Op-amps, filters, and analog signal analysis"
+        },
+        {
+          "id": "logic-design",
+          "name": "Logic Design",
+          "level": "comfortable",
+          "description": "Boolean algebra, adders, multiplexers, and FSMs"
+        },
+        {
+          "id": "microcontrollers-iot",
+          "name": "Microcontrollers & IoT",
+          "level": "beginner",
+          "description": "Sensor interfacing and UART/SPI/I2C protocols"
         }
       ]
     },
     {
-      "id": "embedded-iot",
-      "label": "IoT & Embedded Systems",
+      "id": "vlsi-hardware",
+      "label": "VLSI & Hardware Design",
       "domain": "hardware",
-      "icon": "microchip",
+      "icon": "chip",
       "skills": [
         {
-          "id": "iot",
-          "name": "Internet of Things",
+          "id": "verilog",
+          "name": "Verilog HDL",
+          "level": "learning",
+          "description": "Hardware description modules and testbench simulation"
+        },
+        {
+          "id": "rtl-design",
+          "name": "RTL Design",
+          "level": "learning",
+          "description": "Register-transfer level modeling and verification"
+        },
+        {
+          "id": "digital-design",
+          "name": "Digital Design",
           "level": "beginner",
-          "icon": "cpu",
-          "description": "Sensor integration, communication protocols"
+          "description": "Datapath components and synchronous circuit design"
+        },
+        {
+          "id": "vlsi-fundamentals",
+          "name": "VLSI Fundamentals",
+          "level": "learning",
+          "description": "CMOS concepts, synthesis flow, and chip design basics"
         }
       ]
     },
     {
-      "id": "shared-tools",
-      "label": "Tools & Practices",
+      "id": "dev-tools",
+      "label": "Development Tools",
       "domain": "both",
       "icon": "tool",
       "skills": [
         {
           "id": "git",
-          "name": "Git & GitHub",
+          "name": "Git",
           "level": "comfortable",
-          "description": "Version control, branching, pull requests"
+          "description": "Version control, branching, and code review"
+        },
+        {
+          "id": "github",
+          "name": "GitHub",
+          "level": "comfortable",
+          "description": "Repositories, pull requests, and workflows"
         },
         {
           "id": "vscode",
@@ -147,11 +269,11 @@
     },
     "beginner": {
       "label": "Beginner",
-      "description": "Can build with guidance — have completed projects"
+      "description": "Built real projects — continuing to deepen mastery"
     },
     "comfortable": {
       "label": "Comfortable",
-      "description": "Build independently — my go-to tools"
+      "description": "Build independently — regular engineering tools"
     }
   }
 }

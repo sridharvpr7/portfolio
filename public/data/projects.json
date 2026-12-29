@@ -1,19 +1,188 @@
 {
   "projects": [
     {
+      "id": "expensa",
+      "title": "Expensa",
+      "shortSummary": "Personal finance and expense-tracking web application built with React, TypeScript, Vite, and Supabase.",
+      "problem": "Managing daily expenses, budgets, and savings goals manually makes it hard to track spending patterns reliably across sessions.",
+      "solution": "Built a React and TypeScript personal finance application backed by Supabase authentication and PostgreSQL persistence.",
+      "features": [
+        "Income, expense, and budget tracking with categorized ledger entries",
+        "Supabase authentication and relational PostgreSQL persistence",
+        "Investment tracking and money-saving challenge modules",
+        "Responsive React + Tailwind CSS interface tested with Vitest"
+      ],
+      "technologies": [
+        "React 19",
+        "TypeScript",
+        "Vite",
+        "Tailwind CSS",
+        "Supabase"
+      ],
+      "category": "full-stack",
+      "status": "In Progress",
+      "featured": true,
+      "visible": true,
+      "order": 1,
+      "coverImage": "/images/projects/expensa/cover.webp",
+      "image": "/images/projects/expensa/cover.webp",
+      "gallery": [],
+      "githubUrl": "https://github.com/sridharvpr7/Ledger",
+      "liveDemoUrl": "",
+      "startDate": "2026",
+      "tags": ["react", "typescript", "supabase", "finance"]
+    },
+    {
+      "id": "playgrid",
+      "title": "PlayGrid",
+      "shortSummary": "Offline-first tournament management platform with live Kabaddi scoring, IndexedDB persistence, and optional Google Sign-In.",
+      "problem": "Local tournament organizers often deal with unstable connectivity and manual paper-based scoring and fixture tracking.",
+      "solution": "Built an offline-first React and TypeScript web app storing tournament data locally in IndexedDB with optional Firebase Google authentication.",
+      "features": [
+        "Implemented Kabaddi tournament setup, team rosters, and live match scoring",
+        "Offline-first local persistence powered by IndexedDB",
+        "Optional Firebase Authentication with Google Sign-In",
+        "Planned future sport modules: Cricket, Football, Volleyball, Basketball, and Badminton"
+      ],
+      "technologies": [
+        "React",
+        "TypeScript",
+        "Vite",
+        "IndexedDB",
+        "Firebase Auth"
+      ],
+      "category": "frontend",
+      "status": "In Progress",
+      "featured": true,
+      "visible": true,
+      "order": 2,
+      "coverImage": "/images/projects/playgrid/cover.webp",
+      "image": "/images/projects/playgrid/cover.webp",
+      "gallery": [],
+      "githubUrl": "https://github.com/sridharvpr7/PLAYGRID",
+      "liveDemoUrl": "",
+      "startDate": "2026",
+      "tags": ["react", "typescript", "offline-first", "kabaddi", "indexeddb"]
+    },
+    {
+      "id": "convet-pulse",
+      "title": "CONVET PULSE",
+      "shortSummary": "Client-side file conversion and developer workstation featuring 31 browser-based tools across 7 suites.",
+      "problem": "Online file converters and developer utilities often upload user files to third-party servers, raising privacy concerns.",
+      "solution": "Developed a client-side conversion and developer-tool platform where all 31 tools run locally inside the browser with zero server file uploads.",
+      "features": [
+        "31 client-side tools organized across 7 suites (Developer Studio, PDF Security Studio, and file utilities)",
+        "Developer Studio: JSON formatter, SQL formatter, diff checker, Web Crypto hash generator, Base64, URL codec, UUID, Regex, and JWT decoder",
+        "PDF Security Studio and document/image processing directly in the browser",
+        "Built with React, TypeScript, Vite, Tailwind CSS, and Node.js server hosting"
+      ],
+      "technologies": [
+        "React",
+        "TypeScript",
+        "Vite",
+        "Tailwind CSS",
+        "Node.js"
+      ],
+      "category": "tools",
+      "status": "Live",
+      "featured": true,
+      "visible": true,
+      "order": 3,
+      "coverImage": "/images/projects/converter/cover.webp",
+      "image": "/images/projects/converter/cover.webp",
+      "gallery": [],
+      "githubUrl": "https://github.com/sridharvpr7/convert",
+      "liveDemoUrl": "https://convetpulse.onrender.com",
+      "startDate": "2026",
+      "tags": ["react", "typescript", "developer-tools", "pdf", "client-side"]
+    },
+    {
+      "id": "beyond-the-circuit",
+      "title": "Beyond the Circuit",
+      "shortSummary": "Personal engineering portfolio built with React 19, TypeScript, Node.js, and Neon PostgreSQL.",
+      "problem": "Combining ECE hardware fundamentals and full-stack software projects in one fast, verifiable, and secure web platform.",
+      "solution": "Built a JSON-driven React 19 + TypeScript frontend paired with a Node.js API server, Neon PostgreSQL, Google OAuth, and Telegram/email integrations.",
+      "features": [
+        "Decoupled JSON-driven content architecture for projects, skills, and credentials",
+        "Node.js API server with Neon PostgreSQL persistence, session revocation, and rate limiting",
+        "Optional Say Hi visitor introduction and Google OAuth sign-in",
+        "Interactive AI Portfolio Assistant, Command Palette, and printable HTML/PDF resume"
+      ],
+      "technologies": [
+        "React 19",
+        "TypeScript",
+        "Vite",
+        "Node.js",
+        "PostgreSQL"
+      ],
+      "category": "full-stack",
+      "status": "Live",
+      "featured": true,
+      "visible": true,
+      "order": 4,
+      "coverImage": "/images/projects/beyond-the-circuit/cover.webp",
+      "image": "/images/projects/beyond-the-circuit/cover.webp",
+      "gallery": [
+        "/images/projects/beyond-the-circuit/screenshot-01.webp",
+        "/images/projects/beyond-the-circuit/screenshot-02.webp"
+      ],
+      "githubUrl": "https://github.com/sridharvpr7/portfolio",
+      "liveDemoUrl": "https://sridhar-vpr-portfolio.onrender.com",
+      "startDate": "2026-11",
+      "tags": ["portfolio", "react", "typescript", "nodejs", "postgresql"]
+    },
+    {
+      "id": "portfolio-manager",
+      "title": "Portfolio Manager",
+      "shortSummary": "Self-hosted Indian stock, mutual fund, ETF, and F&O investment tracker backed by local SQLite storage.",
+      "problem": "Tracking manually entered holdings across equities, mutual funds, and fixed assets often leaves investors with fragmented spreadsheets.",
+      "solution": "Built a self-hosted Express + SQLite dashboard that calculates P&L, net worth, and simplified XIRR from user-entered records without executing trades.",
+      "features": [
+        "Manual tracking for Stocks, Mutual Funds, ETFs, F&O positions, Gold, Bonds, and Cash",
+        "Automated investment value, profit/loss, and net worth calculations",
+        "Local bcrypt-hashed session authentication and SQLite persistence via better-sqlite3",
+        "Empty-state-first design — does not place trades or provide financial advice"
+      ],
+      "technologies": [
+        "HTML5",
+        "CSS3",
+        "JavaScript",
+        "Node.js",
+        "Express.js",
+        "SQLite"
+      ],
+      "category": "full-stack",
+      "status": "Live",
+      "featured": false,
+      "visible": true,
+      "order": 5,
+      "coverImage": "/images/projects/portfolio-manager/cover.webp",
+      "image": "/images/projects/portfolio-manager/cover.webp",
+      "gallery": [
+        "/images/projects/portfolio-manager/screenshot-01.webp",
+        "/images/projects/portfolio-manager/screenshot-02.webp",
+        "/images/projects/portfolio-manager/screenshot-03.webp",
+        "/images/projects/portfolio-manager/screenshot-04.webp",
+        "/images/projects/portfolio-manager/screenshot-05.webp",
+        "/images/projects/portfolio-manager/screenshot-06.webp",
+        "/images/projects/portfolio-manager/screenshot-07.webp"
+      ],
+      "githubUrl": "https://github.com/sridharvpr7/portfolio-manager",
+      "liveDemoUrl": "https://portfolio-manager-quor.onrender.com",
+      "startDate": "2026",
+      "tags": ["nodejs", "express", "sqlite", "finance", "charts"]
+    },
+    {
       "id": "elders-veil",
       "title": "Elder's Veil",
-      "shortSummary": "A comic and manga reading platform with immersive reading, user accounts, and content management.",
-      "problem": "Readers need a comfortable comic-reading experience without unnecessary interface clutter.",
-      "solution": "Developing a responsive comic platform with comic discovery, reading features, authentication, and administration tools.",
+      "shortSummary": "Full-stack comic and manga reading platform with PostgreSQL, email OTP authentication, creator uploads, and admin moderation.",
+      "problem": "Independent comic readers and creators need a clean reading interface paired with verified creator submission and moderation workflows.",
+      "solution": "Built an Express.js and PostgreSQL web platform with hashed 6-digit email OTP authentication, creator upload handling, and admin review endpoints.",
       "features": [
-        "Comic and manga browsing catalog",
-        "Responsive web comic reader",
-        "Email OTP registration and authentication",
-        "Creator submission and review workflow",
-        "Admin management dashboard",
-        "Exclusive premium membership controls",
-        "Progressive Web App support"
+        "Comic and chapter catalog with web reader interface",
+        "Email OTP registration, verification, and password reset via Nodemailer SMTP",
+        "Creator comic/chapter upload workflow with Multer and moderation review",
+        "Admin controls, JWT authentication, Helmet security headers, and rate limiting"
       ],
       "technologies": [
         "JavaScript",
@@ -21,14 +190,13 @@
         "CSS3",
         "Node.js",
         "Express.js",
-        "PostgreSQL",
-        "REST API"
+        "PostgreSQL"
       ],
       "category": "full-stack",
-      "status": "In Development",
-      "featured": true,
+      "status": "In Progress",
+      "featured": false,
       "visible": true,
-      "order": 1,
+      "order": 6,
       "coverImage": "/images/projects/elders-veil/cover.webp",
       "image": "/images/projects/elders-veil/cover.webp",
       "gallery": [
@@ -41,242 +209,14 @@
       ],
       "githubUrl": "https://github.com/sridharvpr7/Elders-veil",
       "liveDemoUrl": "https://elders-veil1.onrender.com",
-      "startDate": null,
-      "tags": ["web", "full-stack", "comics", "postgresql"]
-    },
-    {
-      "id": "beyond-the-circuit",
-      "title": "Beyond the Circuit",
-      "shortSummary": "Personal digital portfolio built with React 19, TypeScript, and Vite featuring interactive circuit themes and dynamic JSON content.",
-      "problem": "Engineers working across both ECE hardware and web software need a cohesive digital identity that reflects both disciplines.",
-      "solution": "Architected a high-performance portfolio featuring live visitor statistics, circuit animations, and decoupled JSON content configuration.",
-      "features": [
-        "Dual-identity hardware and software project showcase",
-        "Dynamic JSON-driven content architecture",
-        "Realtime visitor presence and interaction counters",
-        "Glassmorphism and custom circuit trace animations",
-        "Optimized WebP image pipeline with zero layout shift",
-        "Dark and light theme support"
-      ],
-      "technologies": [
-        "React 19",
-        "TypeScript",
-        "Vite",
-        "Firebase",
-        "CSS3",
-        "Framer Motion"
-      ],
-      "category": "frontend",
-      "status": "Completed",
-      "featured": true,
-      "visible": true,
-      "order": 2,
-      "coverImage": "/images/projects/beyond-the-circuit/cover.webp",
-      "image": "/images/projects/beyond-the-circuit/cover.webp",
-      "gallery": [
-        "/images/projects/beyond-the-circuit/screenshot-01.webp",
-        "/images/projects/beyond-the-circuit/screenshot-02.webp"
-      ],
-      "githubUrl": "https://github.com/sridharvpr7/portfolio",
-      "liveDemoUrl": "https://sridhar-vpr-portfolio.onrender.com",
-      "startDate": "2026-11",
-      "tags": ["portfolio", "react", "typescript", "vite", "electronics", "pwa"]
-    },
-    {
-      "id": "portfolio-manager",
-      "title": "Portfolio Manager",
-      "shortSummary": "A comprehensive investment tracking platform for Indian equities, mutual funds, ETFs, and F&O positions with SQLite persistence.",
-      "problem": "Tracking investments across stocks, mutual funds, and fixed assets manually leads to fragmented records and missing portfolio insights.",
-      "solution": "Built a private, modern financial dashboard featuring automated P&L metrics, capital gains reporting, XIRR calculations, and local SQLite database backups.",
-      "features": [
-        "Total Net Worth, P&L, and XIRR annualized return tracking",
-        "NSE & BSE equity holdings management with custom buy price and brokerage logging",
-        "Mutual fund tracking with AMC, SIP, and lump sum recording",
-        "Portfolio analysis with broker and market-cap/sector allocation breakdowns",
-        "Report generation (Portfolio Summary, Capital Gains, Mutual Fund XIRR, CSV exports)",
-        "Light and dark mode themes with local SQLite backup and restore"
-      ],
-      "technologies": [
-        "HTML5",
-        "CSS3",
-        "JavaScript",
-        "Node.js",
-        "SQLite",
-        "REST API"
-      ],
-      "category": "full-stack",
-      "status": "Live",
-      "featured": true,
-      "visible": true,
-      "order": 3,
-      "coverImage": "/images/projects/portfolio-manager/cover.webp",
-      "image": "/images/projects/portfolio-manager/cover.webp",
-      "gallery": [
-        "/images/projects/portfolio-manager/screenshot-01.webp",
-        "/images/projects/portfolio-manager/screenshot-02.webp",
-        "/images/projects/portfolio-manager/screenshot-03.webp",
-        "/images/projects/portfolio-manager/screenshot-04.webp",
-        "/images/projects/portfolio-manager/screenshot-05.webp",
-        "/images/projects/portfolio-manager/screenshot-06.webp",
-        "/images/projects/portfolio-manager/screenshot-07.webp"
-      ],
-      "githubUrl": "https://github.com/sridharvpr7/portfolio-manager.git",
-      "liveDemoUrl": "https://portfolio-manager-quor.onrender.com",
-      "startDate": null,
-      "tags": ["web", "finance", "stocks", "investments", "sqlite", "render"]
-    },
-    {
-      "id": "kabbadi-pro",
-      "title": "Kabbadi Pro",
-      "shortSummary": "A digital Kabaddi tournament management suite with team rosters, player tracking, automated fixtures, and point tables.",
-      "problem": "Tournament organizers face manual scoring delays, paper-based roster chaos, and complex fixture scheduling during competitive matches.",
-      "solution": "Developed a dedicated tournament web application enabling match scheduling, raider/defender points aggregation, coin toss results, and PDF/JSON exports.",
-      "features": [
-        "Tournament setup with venue, organizer, and team registration",
-        "Player roster management with jersey numbers, weight class, and playing positions",
-        "Interactive points table with auto-calculated match standings and won/lost tallies",
-        "Fixture generation for multi-round tournaments with toss results",
-        "Raider, defender, and all-rounder performance analysis breakdowns",
-        "Tournament data export in both JSON and PDF formats"
-      ],
-      "technologies": [
-        "HTML5",
-        "CSS3",
-        "JavaScript",
-        "jsPDF",
-        "Responsive UI"
-      ],
-      "category": "frontend",
-      "status": "Live",
-      "featured": true,
-      "visible": true,
-      "order": 4,
-      "coverImage": "/images/projects/kabbadi-pro/cover.webp",
-      "image": "/images/projects/kabbadi-pro/cover.webp",
-      "gallery": [
-        "/images/projects/kabbadi-pro/screenshot-01.webp",
-        "/images/projects/kabbadi-pro/screenshot-02.webp",
-        "/images/projects/kabbadi-pro/screenshot-03.webp",
-        "/images/projects/kabbadi-pro/screenshot-04.webp",
-        "/images/projects/kabbadi-pro/screenshot-05.webp",
-        "/images/projects/kabbadi-pro/screenshot-06.webp"
-      ],
-      "githubUrl": "https://github.com/sridharvpr7/kabbadi-pro",
-      "liveDemoUrl": "https://sridharvpr7.github.io/Kabbadi-pro/",
-      "startDate": null,
-      "tags": ["web", "kabaddi", "sports", "tournament-manager", "javascript"]
-    },
-    {
-      "id": "expense-tracker",
-      "title": "Expense Tracker",
-      "shortSummary": "A web application for personal expense tracking with budget planning, savings goals, and interactive visual analytics.",
-      "problem": "Tracking daily expenses manually makes it difficult to understand spending patterns and stay within budget limits.",
-      "solution": "A browser-based application designed with income/expense/savings breakdowns, money flow charts, and customizable savings targets.",
-      "features": [
-        "Real-time balance, total income, total expense, and net savings cards",
-        "Interactive budget planner with remaining budget alerts",
-        "Dynamic pie, donut, and money flow bar chart analytics",
-        "Categorized transaction ledger with add and delete capabilities",
-        "Savings goal progress tracker"
-      ],
-      "technologies": [
-        "HTML5",
-        "CSS3",
-        "JavaScript",
-        "Chart.js",
-        "LocalStorage"
-      ],
-      "category": "frontend",
-      "status": "Live",
-      "featured": false,
-      "visible": true,
-      "order": 5,
-      "coverImage": "/images/projects/expense-tracker/cover.webp",
-      "image": "/images/projects/expense-tracker/cover.webp",
-      "gallery": [
-        "/images/projects/expense-tracker/screenshot-01.webp",
-        "/images/projects/expense-tracker/screenshot-02.webp",
-        "/images/projects/expense-tracker/screenshot-03.webp",
-        "/images/projects/expense-tracker/screenshot-04.webp"
-      ],
-      "githubUrl": "https://github.com/sridharvpr7/Expense-Tracker",
-      "liveDemoUrl": "https://sridharvpr7.github.io/Expense-Tracker/",
-      "startDate": null,
-      "tags": ["web", "frontend", "javascript", "expense-tracker", "charts"]
-    },
-    {
-      "id": "music-player",
-      "title": "Nightwave — Music Player",
-      "shortSummary": "A retro-modern web audio player featuring a rotating vinyl turntable arm, waveform scrubber, and custom playlist queue.",
-      "problem": "Standard web music players often feel utilitarian and lack tactile, satisfying visual interaction.",
-      "solution": "A browser-based music experience inspired by vinyl turntables with neon green accents and smooth playback controls.",
-      "features": [
-        "Vinyl turntable arm visualizer with playback state indication",
-        "Real-time track progress scrubber and volume sliders",
-        "Curated playlist queue with active track highlighting",
-        "Shuffle, repeat, and skip playback controls",
-        "Keyboard navigation and responsive mobile interface"
-      ],
-      "technologies": [
-        "HTML5 Audio API",
-        "CSS3 Animations",
-        "JavaScript",
-        "Web Audio"
-      ],
-      "category": "frontend",
-      "status": "Completed",
-      "featured": false,
-      "visible": true,
-      "order": 6,
-      "coverImage": "/images/projects/music-player/cover.webp",
-      "image": "",
-      "gallery": [
-        "/images/projects/music-player/screenshot-01.webp"
-      ],
-      "githubUrl": "https://github.com/sridharvpr7/music-player.git",
-      "liveDemoUrl": "https://sridharvpr7.github.io/music-player",
-      "startDate": null,
-      "tags": ["web", "music", "audio", "vinyl", "frontend"]
-    },
-    {
-      "id": "converter",
-      "title": "CONVET PULSE — Engineering Radix & Unit Converter",
-      "shortSummary": "A dedicated conversion utility for electronics engineering, computing number bases, RF signal calculations, and storage metrics.",
-      "problem": "Performing manual conversions between binary, hexadecimal, and analog frequency units is error-prone and time-consuming.",
-      "solution": "A clean multi-mode conversion engine covering radix conversions, RF signal units, and microcontroller memory addressing.",
-      "features": [
-        "Number base radix conversions (Binary, Octal, Decimal, Hexadecimal, Two's complement)",
-        "ECE signal conversions (Frequency to wavelength, dBm to Watts, Impedance)",
-        "Computing storage conversions (Bits, Bytes, KB, MB, GB, Baud rates)",
-        "Floating point IEEE 754 reference",
-        "Responsive, clean formula documentation"
-      ],
-      "technologies": [
-        "HTML5",
-        "CSS3",
-        "JavaScript",
-        "ECE Formulas"
-      ],
-      "category": "frontend",
-      "status": "In Development",
-      "featured": false,
-      "visible": true,
-      "order": 7,
-      "coverImage": "/images/projects/converter/cover.webp",
-      "image": "/images/projects/converter/cover.webp",
-      "gallery": [],
-      "githubUrl": "https://github.com/sridharvpr7/CONVETER.git",
-      "liveDemoUrl": "",
-      "startDate": null,
-      "tags": ["web", "converter", "electronics", "ece", "math"]
+      "startDate": "2026",
+      "tags": ["nodejs", "express", "postgresql", "jwt", "comics"]
     }
   ],
   "categories": [
     { "id": "all", "label": "All Projects" },
-    { "id": "full-stack", "label": "Full-Stack" },
-    { "id": "frontend", "label": "Frontend" },
-    { "id": "vlsi", "label": "VLSI & Verilog" },
-    { "id": "embedded", "label": "Embedded" },
-    { "id": "ece", "label": "ECE" }
+    { "id": "frontend", "label": "Web Development" },
+    { "id": "full-stack", "label": "Full Stack" },
+    { "id": "tools", "label": "Developer Tools" }
   ]
 }

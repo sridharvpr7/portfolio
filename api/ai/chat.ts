@@ -47,43 +47,50 @@ const _KNOWLEDGE_BASE = {
   ],
   projects: [
     {
-      name: "Elder's Veil",
-      category: 'Full-Stack Web Application',
-      tech: 'JavaScript, Node.js, Express.js, PostgreSQL, REST API',
-      desc: 'Immersive comic and manga reading platform with clean reader UX, email OTP authentication, creator review workflow, and admin controls.',
-      github: 'https://github.com/sridharvpr7/Elders-veil',
-      live: 'https://elders-veil1.onrender.com',
+      name: 'Expensa',
+      category: 'Frontend / Full-Stack Web App',
+      tech: 'React 19, TypeScript, Vite, Tailwind CSS, Supabase, Vitest',
+      desc: 'Personal expense and split-billing web application with real-time syncing and clean financial categorization.',
+      github: 'https://github.com/sridharvpr7/Ledger',
     },
     {
-      name: 'CONVET PULSE — Engineering Converter',
-      category: 'Engineering Utility / Web',
-      tech: 'HTML5, CSS3, JavaScript, ECE Signal Formulas',
-      desc: 'Specialized radix and signal conversion engine covering number base conversions (binary, octal, hex, two\'s complement), RF signal wavelength transformations, and data capacity units.',
-      github: 'https://github.com/sridharvpr7/CONVETER.git',
+      name: 'PlayGrid',
+      category: 'Frontend Web App (In Progress)',
+      tech: 'React, TypeScript, Vite, IndexedDB, Firebase Auth',
+      desc: 'Offline-first sports tournament manager. Kabaddi is implemented; Cricket, Football, Volleyball, Basketball, and Badminton are planned.',
+      github: 'https://github.com/sridharvpr7/PLAYGRID',
+    },
+    {
+      name: 'CONVET PULSE',
+      category: 'Developer & Utility Suite',
+      tech: 'React, TypeScript, Vite, Tailwind CSS, Node.js',
+      desc: 'Multi-suite web application featuring 31 client-side tools across 7 suites including Developer Studio and PDF Security Studio.',
+      github: 'https://github.com/sridharvpr7/convert',
+      live: 'https://convetpulse.onrender.com',
     },
     {
       name: 'Beyond the Circuit (Personal Portfolio)',
       category: 'Engineering Brand & Full-Stack Portfolio',
       tech: 'React 19, TypeScript, Vite, Node.js, Neon PostgreSQL, Framer Motion',
-      desc: 'High-performance cinematic engineering portfolio showcasing ECE silicon hardware concepts alongside modern web applications, live visitor analytics, and interactive circuit simulations.',
+      desc: 'High-performance cinematic engineering portfolio showcasing ECE silicon hardware concepts alongside modern web applications, live visitor analytics, and Beyond AI.',
       github: 'https://github.com/sridharvpr7/portfolio',
       live: 'https://sridhar-vpr-portfolio.onrender.com',
     },
     {
       name: 'Portfolio Manager',
-      category: 'Financial Dashboard',
-      tech: 'JavaScript, Node.js, SQLite, XIRR Analytics',
-      desc: 'Investment tracking platform for Indian equities, mutual funds, ETFs, and F&O positions with automated P&L metrics, XIRR returns, and local SQLite persistence.',
-      github: 'https://github.com/sridharvpr7/portfolio-manager.git',
+      category: 'Full-Stack Web Application',
+      tech: 'HTML5, CSS3, JavaScript, Node.js, Express.js, better-sqlite3, bcryptjs',
+      desc: 'Manual investment tracking platform for Indian equities and mutual funds with local SQLite persistence (never places trades).',
+      github: 'https://github.com/sridharvpr7/portfolio-manager',
       live: 'https://portfolio-manager-quor.onrender.com',
     },
     {
-      name: 'Kabaddi Pro',
-      category: 'Tournament Management System',
-      tech: 'JavaScript, HTML5, CSS3, jsPDF',
-      desc: 'Digital Kabaddi tournament management suite with team rosters, points table, fixture generator, and automated match result PDF exports.',
-      github: 'https://github.com/sridharvpr7/kabbadi-pro',
-      live: 'https://sridharvpr7.github.io/Kabbadi-pro/',
+      name: "Elder's Veil",
+      category: 'Full-Stack Web Application',
+      tech: 'JavaScript, HTML5, CSS3, Node.js, Express.js, PostgreSQL, Nodemailer SMTP OTP',
+      desc: 'Comic and manga reading platform with email OTP authentication, creator review workflow, and admin controls.',
+      github: 'https://github.com/sridharvpr7/Elders-veil',
+      live: 'https://elders-veil1.onrender.com',
     },
   ],
   internships: [
@@ -225,22 +232,32 @@ export function generateKnowledgeResponse(rawQuery: string, history: ChatMessage
 
   // CONVET PULSE / Converter Project
   if (q.includes('convet pulse') || q.includes('converter') || q.includes('convet') || q.includes('radix') || q.includes('unit converter')) {
-    return `**CONVET PULSE** is an engineering radix and signal conversion web tool built with **HTML5, CSS3, JavaScript, and ECE formulas** — supporting binary, octal, hex, two's complement, RF wavelength conversions, and data capacity units.\n\n[action:projects:Explore Projects] [action:skills:View Skills]`;
+    return `**CONVET PULSE** is a web application offering **31 client-side tools across 7 suites** (including Developer Studio and PDF Security Studio), built with React, TypeScript, Vite, Tailwind CSS, and Node.js.\n\n[action:projects:Explore Projects] [action:skills:View Skills]`;
+  }
+
+  // Expensa / Ledger
+  if (q.includes('expensa') || q.includes('ledger')) {
+    return `**Expensa** (repo: \`Ledger\`) is a personal expense and split-billing web application built with **React 19, TypeScript, Vite, Tailwind CSS, Supabase, and Vitest**.\n\n[action:projects:Explore Projects] [action:github:View GitHub]`;
+  }
+
+  // PlayGrid / Kabaddi
+  if (q.includes('playgrid') || q.includes('kabaddi')) {
+    return `**PlayGrid** is an offline-first sports tournament manager built with **React, TypeScript, Vite, IndexedDB, and Firebase Auth**. Kabaddi is currently implemented, with Cricket, Football, Volleyball, Basketball, and Badminton planned.\n\n[action:projects:Explore Projects] [action:github:View GitHub]`;
   }
 
   // Most interesting project / Real-world problems
   if (q.includes('interesting project') || q.includes('real-world') || q.includes('problems does he solve')) {
-    return `Sridhar's projects focus on practical problems:\n• **Beyond the Circuit:** Unifies ECE hardware simulations and full-stack software in one fast portfolio.\n• **Elder's Veil:** Solves comic/manga reader UX and creator moderation with OTP auth & PostgreSQL.\n• **Portfolio Manager:** Tracks Indian equities, mutual funds, and XIRR returns with SQLite.\n• **CONVET PULSE:** Speeds up radix & RF signal calculations for engineering students.\n\n[action:projects:Explore Projects]`;
+    return `Sridhar's projects focus on practical engineering & user tools:\n• **Expensa:** Personal expense & split-billing PWA (React 19, TypeScript, Supabase).\n• **PlayGrid:** Offline-first tournament management (IndexedDB + Firebase Auth).\n• **CONVET PULSE:** 31 client-side developer & PDF tools across 7 suites.\n• **Beyond the Circuit:** Unifies ECE hardware concepts and full-stack software.\n\n[action:projects:Explore Projects]`;
   }
 
   // GitHub projects
   if (q.includes('github')) {
-    return `You can explore Sridhar's repositories — including *Beyond the Circuit*, *Elder's Veil*, *CONVET PULSE*, *Portfolio Manager*, and *Kabaddi Pro* — on GitHub at **github.com/sridharvpr7**.\n\n[action:github:View GitHub] [action:projects:Explore Projects]`;
+    return `You can explore Sridhar's repositories — including *Expensa (Ledger)*, *PlayGrid*, *CONVET PULSE*, *Beyond the Circuit*, *Portfolio Manager*, and *Elder's Veil* — on GitHub at **github.com/sridharvpr7**.\n\n[action:github:View GitHub] [action:projects:Explore Projects]`;
   }
 
   // Projects General
-  if (q.includes('project') || q.includes('built') || q.includes('work') || q.includes('portfolio manager') || q.includes('kabaddi') || q.includes('technologies were used')) {
-    return `Sridhar's completed projects include:\n1. **Beyond the Circuit** — Engineering portfolio (React 19, TypeScript, Node.js, Neon PostgreSQL)\n2. **Elder's Veil** — Full-stack comic platform (Node.js, Express, PostgreSQL)\n3. **CONVET PULSE** — ECE radix & signal converter (HTML5, CSS3, JS)\n4. **Portfolio Manager** — Indian investment & XIRR tracker (Node.js, SQLite)\n5. **Kabaddi Pro** — Tournament suite with PDF export (JS, jsPDF)\n\n[action:projects:Explore Projects] [action:github:View GitHub]`;
+  if (q.includes('project') || q.includes('built') || q.includes('work') || q.includes('portfolio manager') || q.includes('technologies were used')) {
+    return `Sridhar's key projects include:\n1. **Expensa** — Expense & split-billing app (React 19, TypeScript, Supabase)\n2. **PlayGrid** — Offline-first tournament manager (React, TypeScript, IndexedDB, Firebase Auth; Kabaddi implemented)\n3. **CONVET PULSE** — 31 client-side tools across 7 suites (React, TypeScript, Vite, Tailwind CSS)\n4. **Beyond the Circuit** — Engineering portfolio (React 19, TypeScript, Node.js, Neon PostgreSQL)\n5. **Portfolio Manager** — Manual investment tracker (Node.js, Express, SQLite)\n6. **Elder's Veil** — Comic & manga platform (Node.js, Express, PostgreSQL)\n\n[action:projects:Explore Projects] [action:github:View GitHub]`;
   }
 
   // Web Development & Software Skills
@@ -329,8 +346,8 @@ Profile Facts:
 - Education: Bachelor of Engineering (B.E.) in Electronics and Communication Engineering (ECE) at J.N.N. Institute of Engineering, Tamil Nadu, India (2025–2029, Expected 2029).
 - Disciplines: Equal focus on Electronics & Communication Engineering (Digital Electronics, VLSI Design, Verilog HDL, Embedded Systems) and Full-Stack Web Development (React 19, TypeScript, Node.js, Express, PostgreSQL, Firebase, C, C++, Python).
 - Tagline: Bridging the World of Circuits and Code.
-- Completed Projects: Elder's Veil (comic reader, Node.js, PostgreSQL), CONVET PULSE (Engineering radix/signal converter), Beyond the Circuit (React 19 portfolio with Neon DB), Portfolio Manager (SQLite investment tracker), Kabaddi Pro (tournament suite).
-- Scheduled Internships (2026): Codec Technologies Pvt. Ltd. (Digital Electronics & VLSI Intern, AICTE/ICAC approved, July 22 – Aug 20, 2026), CodeAlpha (Frontend Development Intern, scheduled July 2026).
+- Projects: Expensa (React 19, TypeScript, Supabase), PlayGrid (offline-first tournament manager; Kabaddi implemented, others planned), CONVET PULSE (31 client-side tools across 7 suites), Beyond the Circuit (React 19 portfolio with Neon DB), Portfolio Manager (SQLite manual investment tracker), Elder's Veil (comic reader, Node.js, PostgreSQL).
+- Internships & Offers (2026): Codec Technologies Pvt. Ltd. (Digital Electronics & VLSI Intern, Completed July 22 – Aug 20, 2026, AICTE/ICAC approved), CodeAlpha (Frontend Development Intern, Offer received July 2026).
 - Certifications: Infosys Springboard (VLSI Digital Design — Chip Design & Verilog, Digital Electronics, IoT, JavaScript, CSS3, HTML5), MongoDB Basics for Students, Udemy GitHub Copilot.
 - Contact: sridharvpr7@gmail.com, GitHub: https://github.com/sridharvpr7, LinkedIn: https://linkedin.com/in/sridhar-manivannan-468ba035b.
 - Resume: View HTML resume at /resume, Download PDF at /assets/resume/resume.pdf.
