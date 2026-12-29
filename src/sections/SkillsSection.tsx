@@ -83,33 +83,16 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ groups, levels }) 
                   <div key={skill.id} className={`skill-item level-${skill.level}`}>
                     <div className="skill-item-left">
                       <div className={`skill-level-indicator indicator-${skill.level}`} aria-hidden="true" />
-                      <span className="skill-name">{skill.name}</span>
-                    </div>
-                    <div
-                      className="skill-bar-wrap"
-                      aria-label={`${skill.name}: ${levels[skill.level]?.label ?? skill.level}`}
-                      role="meter"
-                      aria-valuenow={skill.level === 'comfortable' ? 80 : skill.level === 'beginner' ? 50 : 25}
-                      aria-valuemin={0}
-                      aria-valuemax={100}
-                    >
-                      <div
-                        className={`skill-bar-fill ${isVisible ? 'visible' : ''}`}
-                        style={{
-                          transitionDelay: `${gi * 0.05 + 0.2}s`,
-                          background: skill.level === 'comfortable'
-                            ? 'var(--accent-violet)'
-                            : skill.level === 'beginner'
-                            ? 'var(--accent-blue)'
-                            : 'var(--accent-cyan)',
-                          width: skill.level === 'comfortable' ? '80%' : skill.level === 'beginner' ? '50%' : '25%',
-                        }}
-                      />
+                      <div className="skill-meta">
+                        <span className="skill-name">{skill.name}</span>
+                        {skill.description && (
+                          <span className="skill-desc">{skill.description}</span>
+                        )}
+                      </div>
                     </div>
                     <span
                       className="skill-level-badge"
                       title={levels[skill.level]?.description}
-                      aria-hidden="true"
                     >
                       {levels[skill.level]?.label ?? skill.level}
                     </span>

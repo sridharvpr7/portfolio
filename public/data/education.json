@@ -49,16 +49,18 @@
       "order": 3
     },
     {
-      "id": "edu-3",
+      "id": "edu-4",
       "institution": "J.N.N. Institute of Engineering",
-      "degree": "Bachelor of Engineering",
+      "degree": "Bachelor of Engineering (B.E.)",
       "field": "Electronics and Communication Engineering",
       "startYear": 2025,
       "endYear": 2029,
       "status": "Pursuing",
       "location": "Tamil Nadu, India",
-      "description": "Currently pursuing a Bachelor of Engineering in Electronics and Communication Engineering.",
-      "highlights": [],
+      "description": "Pursuing a Bachelor of Engineering in Electronics and Communication Engineering (2025–2029), focusing on digital electronics, core ECE subjects, and software development.",
+      "highlights": [
+        "Expected Graduation: 2029"
+      ],
       "type": "education",
       "order": 4
     }

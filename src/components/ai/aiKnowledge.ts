@@ -214,7 +214,15 @@ export function getClientFallbackAnswer(q: string): string {
   }
 
   if (query.includes('convet') || query.includes('pulse') || query.includes('converter')) {
-    return `**CONVET PULSE** is an engineering radix and signal conversion tool supporting binary, octal, hex, two's complement, RF wavelength transformations, and data capacity units.\n\n[action:projects:Explore Projects] [action:skills:View Skills]`;
+    return `**CONVET PULSE** is a web-based suite of 31 client-side tools across 7 suites (including Developer Studio and PDF Security Studio), built with React, TypeScript, Vite, Tailwind CSS, and Node.js.\n\n[action:projects:Explore Projects] [action:skills:View Skills]`;
+  }
+
+  if (query.includes('expensa') || query.includes('ledger')) {
+    return `**Expensa** (repo: \`Ledger\`) is a personal expense and split-billing web application built with **React 19, TypeScript, Vite, Tailwind CSS, Supabase, and Vitest**.\n\n[action:projects:Explore Projects] [action:github:View GitHub]`;
+  }
+
+  if (query.includes('playgrid') || query.includes('kabaddi')) {
+    return `**PlayGrid** is an offline-first sports tournament manager built with **React, TypeScript, Vite, IndexedDB, and Firebase Auth** — Kabaddi is implemented, with Cricket, Football, Volleyball, Basketball, and Badminton planned.\n\n[action:projects:Explore Projects] [action:github:View GitHub]`;
   }
 
   if (query.includes('github')) {
@@ -222,11 +230,11 @@ export function getClientFallbackAnswer(q: string): string {
   }
 
   if (query.includes('project') || query.includes('built') || query.includes('real-world') || query.includes('technologies were used')) {
-    return `Sridhar's completed projects include:\n1. **Beyond the Circuit** — Engineering portfolio (React 19, TypeScript, Node.js, Neon PostgreSQL)\n2. **Elder's Veil** — Comic & manga platform (Node.js, Express, PostgreSQL)\n3. **CONVET PULSE** — ECE radix & signal converter (HTML5, CSS3, JS)\n4. **Portfolio Manager** — Investment & XIRR tracker (Node.js, SQLite)\n5. **Kabaddi Pro** — Tournament suite with PDF export (JS, jsPDF)\n\n[action:projects:Explore Projects] [action:github:View GitHub]`;
+    return `Sridhar's key projects include:\n1. **Expensa** — Personal expense & split-billing app (React 19, TypeScript, Supabase)\n2. **PlayGrid** — Offline-first tournament manager (React, TypeScript, IndexedDB, Firebase Auth; Kabaddi implemented)\n3. **CONVET PULSE** — 31 client-side tools across 7 suites (React, TypeScript, Vite, Tailwind CSS)\n4. **Beyond the Circuit** — Engineering portfolio (React 19, TypeScript, Node.js, Neon PostgreSQL)\n5. **Portfolio Manager** — Manual investment tracker (Node.js, Express, SQLite)\n6. **Elder's Veil** — Comic & manga platform (Node.js, Express, PostgreSQL)\n\n[action:projects:Explore Projects] [action:github:View GitHub]`;
   }
 
   if (query.includes('skill') || query.includes('tech') || query.includes('stack') || query.includes('software') || query.includes('react')) {
-    return `Sridhar's software stack:\n• **Frontend:** React 19, TypeScript, JavaScript (ES6+), HTML5, CSS3, Framer Motion\n• **Backend:** Node.js, Express.js, REST APIs\n• **Databases:** PostgreSQL (Neon Serverless), Firebase Realtime DB, SQLite\n• **Tools:** Git, GitHub, Render, Vite, Vitest\n\n[action:skills:View Skills]`;
+    return `Sridhar's software stack:\n• **Frontend:** React 19, TypeScript, JavaScript (ES6+), HTML5, CSS3, Tailwind CSS, Framer Motion\n• **Backend:** Node.js, Express.js, REST APIs\n• **Databases:** PostgreSQL (Neon Serverless), Supabase, Firebase Auth, IndexedDB, SQLite\n• **Tools:** Git, GitHub, Render, Vite, Vitest\n\n[action:skills:View Skills]`;
   }
 
   if (query.includes('certificate') || query.includes('certification')) {
@@ -234,7 +242,7 @@ export function getClientFallbackAnswer(q: string): string {
   }
 
   if (query.includes('internship') || query.includes('experience') || query.includes('looking for') || query.includes('roles') || query.includes('contribute') || query.includes('career')) {
-    return `Yes — Sridhar is open to **ECE/VLSI**, **Embedded Systems**, and **Full-Stack Web Development** internships.\n\n**Scheduled Internships (2026):**\n• **Codec Technologies Pvt. Ltd.** — Digital Electronics & VLSI Intern (AICTE & ICAC Approved, July 22 – Aug 20, 2026)\n• **CodeAlpha** — Frontend Development Intern (Scheduled July 2026)\n\n[action:experience:View Experience] [action:contact:Contact Sridhar]`;
+    return `Yes — Sridhar is open to **ECE/VLSI**, **Embedded Systems**, and **Frontend / Full-Stack Web Development** internships.\n\n**Internships & Offers (2026):**\n• **Codec Technologies Pvt. Ltd.** — Digital Electronics & VLSI Intern (Completed July 22 – Aug 20, 2026, AICTE & ICAC Approved)\n• **CodeAlpha** — Frontend Development Intern (Offer received July 2026)\n\n[action:experience:View Experience] [action:contact:Contact Sridhar]`;
   }
 
   if (query.includes('contact') || query.includes('connect') || query.includes('hire') || query.includes('email') || query.includes('reach')) {

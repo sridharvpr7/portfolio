@@ -3,83 +3,62 @@
     {
       "id": "journey-1",
       "type": "milestone",
-      "title": "Started Electronics and Communication Engineering",
+      "title": "2025 — Engineering Foundation: Started B.E. ECE",
       "organization": "J.N.N. Institute of Engineering",
       "date": "2025",
-      "description": "Started pursuing a Bachelor of Engineering in Electronics and Communication Engineering, expected to complete in 2029.",
-      "tags": ["education", "ece"],
+      "description": "Started Bachelor of Engineering in Electronics and Communication Engineering (expected 2029), building foundational programming (C, C++, Python) and electronics knowledge.",
+      "tags": ["education", "ece", "foundation", "completed"],
       "order": 1
     },
     {
       "id": "journey-2",
       "type": "milestone",
-      "title": "Selected for Frontend Development Internship",
-      "organization": "CodeAlpha",
-      "date": "2026-07",
-      "description": "Received an offer for a Frontend Development internship scheduled from July 1 to July 30, 2026.",
-      "tags": ["internship", "frontend", "web"],
+      "title": "2026 — Software Development Growth",
+      "organization": "Self-Directed Projects & Certifications",
+      "date": "2026-05",
+      "description": "Expanded into modern frontend and full-stack web development with HTML5, CSS3, JavaScript, React, TypeScript, Vite, Node.js, PostgreSQL, SQLite, and Supabase across Expensa, PlayGrid, CONVET PULSE, Portfolio Manager, and Elder's Veil.",
+      "tags": ["react", "typescript", "full-stack", "databases"],
       "order": 2
     },
     {
       "id": "journey-3",
       "type": "milestone",
-      "title": "Completed Digital Electronics and VLSI Internship",
-      "organization": "Codec Technologies Pvt. Ltd.",
-      "date": "2026-08",
-      "description": "Completed a one-month AICTE and ICAC approved internship as a Digital Electronics and VLSI Intern, conducted from July 22 to August 20, 2026.",
-      "tags": ["internship", "ece", "digital-electronics", "vlsi"],
+      "title": "Frontend Development Internship (Offer)",
+      "organization": "CodeAlpha",
+      "date": "2026-07",
+      "description": "Selected for a Frontend Development internship offer scheduled from July 1 to July 30, 2026.",
+      "tags": ["internship", "frontend", "web"],
       "order": 3
     },
     {
       "id": "journey-4",
       "type": "milestone",
-      "title": "Built Kabaddi Pro",
-      "organization": "Self-directed",
-      "date": "",
-      "description": "Developed Kabaddi Pro as a portfolio project.",
-      "tags": ["project", "kabaddi"],
+      "title": "Digital Electronics & VLSI Internship (Completed)",
+      "organization": "Codec Technologies Pvt. Ltd.",
+      "date": "2026-08",
+      "description": "Completed a 1-month AICTE and ICAC approved internship in Digital Electronics & VLSI (July 22 – August 20, 2026), alongside Infosys Springboard certifications in Digital Electronics and VLSI Digital Design.",
+      "tags": ["internship", "ece", "digital-electronics", "vlsi", "completed"],
       "order": 4
     },
     {
       "id": "journey-5",
       "type": "milestone",
-      "title": "Built Elder's Veil",
-      "organization": "Self-directed",
-      "date": "",
-      "description": "Built Elder's Veil, a comic platform project.",
-      "tags": ["project", "web", "full-stack"],
+      "title": "Published Beyond the Circuit Portfolio",
+      "organization": "Self-Directed",
+      "date": "2026-11",
+      "description": "Built and deployed Beyond the Circuit with React 19, TypeScript, Node.js, and Neon PostgreSQL to present verified ECE studies, full-stack projects, and credentials.",
+      "tags": ["project", "react", "typescript", "postgresql"],
       "order": 5
     },
     {
       "id": "journey-6",
-      "type": "milestone",
-      "title": "Built and Published Beyond the Circuit Portfolio",
-      "organization": "Self-directed",
-      "date": "2026-11",
-      "description": "Created a public portfolio using React, TypeScript, and Vite to showcase my ECE studies, software work, and projects.",
-      "tags": ["project", "github", "react", "typescript", "vite"],
+      "type": "project",
+      "title": "2026 Onward — Advanced Technical Development (In Progress)",
+      "organization": "Ongoing Learning & Hardware Exploration",
+      "date": "2026 – Present",
+      "description": "Actively studying Verilog HDL, RTL design, VLSI fundamentals, and hardware/software integration including SMARTPLUG X (ESP32 energy monitoring exploration).",
+      "tags": ["in-progress", "vlsi", "verilog", "rtl", "embedded"],
       "order": 6
-    },
-
-{
-  "id": "journey-7",
-  "type": "project",
-  "title": "SMARTPLUG X – IoT Smart Energy Monitoring System",
-  "organization": "Personal ECE Project",
-  "date": "2026",
-  "description": "Developing a low-cost IoT-based whole-house energy monitoring system for single-phase residential power supplies. The project combines embedded electronics, current sensing, ESP32-based connectivity, cloud integration, and a web/mobile dashboard to monitor electricity consumption and estimate energy costs.",
-  "tags": [
-    "project",
-    "ece",
-    "iot",
-    "embedded-systems",
-    "esp32",
-    "energy-monitoring",
-    "cloud",
-    "hardware",
-    "software"
-  ],
-  "order": 7
-}
+    }
   ]
 }
